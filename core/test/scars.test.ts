@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest';
+// Real file versions from the seed history, so tests exercise the demo's actual code.
+import { buildTimeline, SCAR_FILE, SCAR_LINE_TEXT } from '../../seed/src/repo-history.mjs';
+import { fingerprint, relocate } from '../src/scars/fingerprint';
+import { MemoryScarRepository } from '../src/scars/repository';
+import { ScarService } from '../src/scars/service';
+import { ScarValidationError } from '../src/scars/validate';
+
+const timeline = buildTimeline({ key: (id: string) => (id.startsWith('ops') ? 'OPS-1' : 'PAY-1') });
+const hotfixIdx = timeline.findIndex((c: any) => /add 200ms backoff/.test(c.message));
+const atHotfix: string = timeline[hotfixIdx].files[SCAR_FILE];
+const latest: string = timeline.at(-1)!.files[SCAR_FILE];
+const lineOf = (src: string) => src.split('\n').findIndex((l) => l.trim() === SCAR_LINE_TEXT) + 1;
+
+const REPO = { workspace: 'LumenPay', slug: 'payments-gateway', uuid: '{11111111-2222-3333-4444-555555555555}' };
+const COMMIT = 'a'.repeat(40);
+
+function service() {
+  return new ScarService(new MemoryScarRepository(), () => new Date('2026-11-18T10:00:00Z'));
+}
+
+function createInput(overrides: Record<string, unknown> = {}) {
+  const line = lineOf(atHotfix);
+  return {
+    repo: REPO, path: SCAR_FILE, commit: COMMIT,
+    startLine: line, endLine: line, fileContent: atHotfix,
+    title: '200 ms retry delay prevents double-capture',
+    rule: 'Do not remove or shorten this delay without payments tech lead approval',
+    severity: 'critical' as const,
+    injury: { incidentKey: 'OPS-1', priority: 'P1' as const, downtimeMinutes: 180, impact: { amount: 40000, currency: 'USD' } },
+    owners: [{ accountId: 'acc-lead', role: 'approver' as const }],
+    createdBy: 'acc-oncall',
+    ...overrides,
+  };
+}
+
+describe('fingerprint', () => {
+  it('ignores indentation, spacing and blank lines', () => {
+    expect(fingerprint(['  await sleep(200);'])).toBe(fingerprint(['await   sleep(200);', '']));
+    expect(fingerprint(['await sleep(200);'])).not.toBe(fingerprint(['await sleep(100);']));
+  });
+});
+
+describe('relocate', () => {
+  const line = lineOf(atHotfix);
+  const anchor = { startLine: line, endLine: line, fingerprint: fingerprint([SCAR_LINE_TEXT]), snippet: SCAR_LINE_TEXT };
+
+  it('is exact on the same version', () => {
+    expect(relocate(anchor, atHotfix)).toEqual({ match: 'exact', startLine: line, endLine: line });
+  });
+
+  it('follows the line after logging, metrics and the helper refactor moved it', () => {
+    const r = relocate(anchor, latest);
+    expect(lineOf(latest)).not.toBe(line);
+    expect(r).toEqual({ match: 'relocated', startLine: lineOf(latest), endLine: lineOf(latest) });
+  });
+
+  it('reports stale when the line is deleted (the demo agent change)', () => {
+    const deleted = latest.split('\n').filter((l) => l.trim() !== SCAR_LINE_TEXT).join('\n');
+    expect(relocate(anchor, deleted).match).toBe('stale');
+  });
+});
+
+describe('ScarService', () => {
+  it('creates a valid scar with snippet and fingerprint from the file', async () => {
+    const s = service();
+    const scar = await s.create(createInput());
+    expect(scar.id).toMatch(/^scar_[0-9A-Z]{26}$/);
+    expect(scar.anchor.snippet.trim()).toBe(SCAR_LINE_TEXT);
+    expect(scar.graph.syncState).toBe('pending');
+    expect(scar.approvalPolicy?.approverAccountIds).toEqual(['acc-lead']);
+  });
+
+  it('finds the scar by line range on the latest version, case-insensitive repo', async () => {
+    const s = service();
+    await s.create(createInput());
+    const l = lineOf(latest);
+    const hits = await s.findForLines({ workspace: 'lumenpay', slug: 'PAYMENTS-GATEWAY' }, SCAR_FILE, l - 2, l + 1, latest);
+    expect(hits).toHaveLength(1);
+    expect(hits[0]).toMatchObject({ anchorMatch: 'relocated', startLine: l });
+    expect(await s.findForLines(REPO, SCAR_FILE, 1, 5, latest)).toHaveLength(0);
+  });
+
+  it('indexes by incident', async () => {
+    const s = service();
+    await s.create(createInput());
+    expect(await s.listForIncident('OPS-1')).toHaveLength(1);
+    expect(await s.listForIncident('OPS-2')).toHaveLength(0);
+  });
+
+  it('rejects empty line ranges and invalid records', async () => {
+    const s = service();
+    await expect(s.create(createInput({ startLine: 999, endLine: 999 }))).rejects.toThrow(/empty/);
+    await expect(s.create(createInput({ commit: 'not-a-sha' }))).rejects.toBeInstanceOf(ScarValidationError);
+    await expect(s.create(createInput({ injury: { incidentKey: 'ops-1' } }))).rejects.toBeInstanceOf(ScarValidationError);
+  });
+});

@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://whyline.app/schema/scar-record/1.0",
+  "title": "ScarRecord",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "status", "title", "rule", "severity", "anchor", "injury", "owners", "createdAt", "updatedAt", "createdBy", "graph"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^scar_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "status": { "enum": ["draft", "active", "retired"] },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "summary": { "type": "string", "maxLength": 1000 },
+    "rule": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "severity": { "enum": ["critical", "high", "medium", "low"] },
+    "removalCondition": { "type": "string", "maxLength": 300 },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "path", "commit", "startLine", "endLine", "fingerprint", "snippet"],
+      "properties": {
+        "repo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["workspace", "slug", "uuid"],
+          "properties": {
+            "workspace": { "type": "string", "minLength": 1 },
+            "slug": { "type": "string", "minLength": 1 },
+            "uuid": { "type": "string", "pattern": "^\\{[0-9a-f-]{36}\\}$" }
+          }
+        },
+        "path": { "type": "string", "minLength": 1 },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "startLine": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1 },
+        "fingerprint": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "snippet": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "blameCommits": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{40}$" }, "maxItems": 20 }
+      }
+    },
+    "injury": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["incidentKey"],
+      "properties": {
+        "incidentKey": { "type": "string", "pattern": "^[A-Z][A-Z0-9]+-\\d+$" },
+        "priority": { "enum": ["P1", "P2", "P3", "P4", "P5"] },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "resolvedAt": { "type": "string", "format": "date-time" },
+        "downtimeMinutes": { "type": "integer", "minimum": 0 },
+        "impact": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "amount": { "type": "number" },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "description": { "type": "string", "maxLength": 500 }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "ref"],
+        "properties": {
+          "kind": { "enum": ["jira-issue", "confluence-page", "commit", "pull-request", "interview"] },
+          "ref": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "format": "uri" },
+          "title": { "type": "string" },
+          "excerpt": { "type": "string", "maxLength": 1200 },
+          "source": { "enum": ["graph", "codeFact", "interview", "agent-supplied"] }
+        }
+      }
+    },
+    "owners": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["accountId", "role"],
+        "properties": {
+          "accountId": { "type": "string", "minLength": 1 },
+          "role": { "enum": ["approver", "author", "responder"] }
+        }
+      }
+    },
+    "approvalPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "approverAccountIds": { "type": "array", "items": { "type": "string" } },
+        "teamAri": { "type": "string" },
+        "minApprovals": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "interview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "answeredBy": { "type": "string" },
+        "capturedAt": { "type": "string", "format": "date-time" },
+        "answers": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["q", "a"],
+            "properties": { "q": { "type": "string" }, "a": { "type": "string", "maxLength": 2000 } }
+          }
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "consultations": { "type": "integer", "minimum": 0 },
+        "blockedChanges": { "type": "integer", "minimum": 0 },
+        "lastConsultedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["syncState", "updateSequenceNumber"],
+      "properties": {
+        "syncState": { "enum": ["pending", "synced", "rejected", "failed"] },
+        "updateSequenceNumber": { "type": "integer" },
+        "connectionId": { "type": "string" },
+        "lastSyncedAt": { "type": "string", "format": "date-time" },
+        "lastError": { "type": "string", "maxLength": 1000 }
+      }
+    },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "createdBy": { "type": "string", "minLength": 1 }
+  }
+}

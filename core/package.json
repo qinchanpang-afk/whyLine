@@ -1,0 +1,29 @@
+{
+  "name": "whyline-core",
+  "private": true,
+  "version": "0.1.0",
+  "description": "WhyLine core Forge app (Jira site): scar memory, Teamwork Graph context chain, MCP tools, Archivist agent.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "forge lint",
+    "register-queries": "node --env-file=.env scripts/register-queries.mjs",
+    "twg-schema": "node --env-file=.env scripts/fetch-twg-schema.mjs"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.0",
+    "@forge/bridge": "^7.3.0",
+    "@forge/kvs": "^2.1.2",
+    "@forge/react": "^12.5.0",
+    "@forge/resolver": "^2.0.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  }
+}

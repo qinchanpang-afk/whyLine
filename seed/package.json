@@ -1,0 +1,15 @@
+{
+  "name": "whyline-seed",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Idempotent seeder for the WhyLine demo company (Lumen Pay) on a sandbox Atlassian site + Bitbucket workspace.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "seed": "node --env-file=.env src/index.mjs",
+    "seed:dry": "node src/index.mjs --dry-run",
+    "seed:close-incidents": "node --env-file=.env src/index.mjs --close-incidents",
+    "seed:reset": "node --env-file=.env src/index.mjs --reset",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}
