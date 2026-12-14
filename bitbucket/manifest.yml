@@ -1,0 +1,32 @@
+# whyline-bitbucket: Bitbucket workspace app (docs/BLUEPRINT.md section 3.2).
+# Separate from core because Forge rejects site scopes (Jira/Confluence/graph) and
+# Bitbucket workspace scopes in one app. Slice 4 adds scar markers (via core's
+# web trigger bridge) and the pull request panel.
+app:
+  id: ari:cloud:ecosystem::app/REPLACE-WITH-forge-register
+  runtime:
+    name: nodejs22.x
+    memoryMB: 256
+    architecture: arm64
+
+modules:
+  bitbucket:repoCodeFileViewer:
+    - key: scarmap-file-viewer
+      title: WhyLine ScarMap
+      resource: scarmap
+      render: native
+      resolver:
+        function: scarmap-resolver
+      filePattern: ".*\\.(ts|tsx|js|jsx|mjs|py|go|java|kt|rb|cs|php)$"
+
+  function:
+    - key: scarmap-resolver
+      handler: index.handler
+
+resources:
+  - key: scarmap
+    path: src/frontend/scarmap.tsx
+
+permissions:
+  scopes:
+    - read:repository:bitbucket

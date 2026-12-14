@@ -3,7 +3,7 @@
 # scheduledTrigger, webtrigger (Slice 3-4). Entities below are final: deployed entities,
 # attributes and indexes cannot be deleted, so they match the blueprint now.
 app:
-  id: ari:cloud:ecosystem::app/REPLACE-WITH-forge-register
+  id: ari:cloud:ecosystem::app/bae4bcfa-7d24-4bd7-a3ca-a684b8d294f2
   runtime:
     name: nodejs22.x
     memoryMB: 512
@@ -12,42 +12,66 @@ app:
     entities:
       - name: scar
         attributes:
-          fileKey: { type: string }
-          startLine: { type: integer }
-          endLine: { type: integer }
-          incidentKey: { type: string }
-          status: { type: string }
-          syncState: { type: string }
-          updatedAtEpoch: { type: integer }
-          record: { type: any }
+          fileKey:
+            type: string
+          startLine:
+            type: integer
+          endLine:
+            type: integer
+          incidentKey:
+            type: string
+          status:
+            type: string
+          syncState:
+            type: string
+          updatedAtEpoch:
+            type: integer
+          record:
+            type: any
         indexes:
           - name: by-file
-            partition: [fileKey]
-            range: [startLine]
+            partition:
+              - fileKey
+            range:
+              - startLine
           - name: by-incident
-            partition: [incidentKey]
-            range: [updatedAtEpoch]
+            partition:
+              - incidentKey
+            range:
+              - updatedAtEpoch
           - name: by-sync
-            partition: [syncState]
-            range: [updatedAtEpoch]
+            partition:
+              - syncState
+            range:
+              - updatedAtEpoch
       - name: consultation
         attributes:
-          scarId: { type: string }
-          atEpoch: { type: integer }
-          record: { type: any }
+          scarId:
+            type: string
+          atEpoch:
+            type: integer
+          record:
+            type: any
         indexes:
           - name: by-scar
-            partition: [scarId]
-            range: [atEpoch]
+            partition:
+              - scarId
+            range:
+              - atEpoch
       - name: codefact
         attributes:
-          fileKey: { type: string }
-          committedAtEpoch: { type: integer }
-          record: { type: any }
+          fileKey:
+            type: string
+          committedAtEpoch:
+            type: integer
+          record:
+            type: any
         indexes:
           - name: by-file
-            partition: [fileKey]
-            range: [committedAtEpoch]
+            partition:
+              - fileKey
+            range:
+              - committedAtEpoch
 
 modules:
   # DEV ONLY (Slice 1 harness). Remove before Marketplace submission.

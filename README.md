@@ -6,7 +6,7 @@ A memory of *why* your code is the way it is, which AI coding agents check befor
 |---|---|
 | `seed/` | Idempotent seeder for the fictional company Lumen Pay: Jira, JSM incidents, Confluence postmortems, and a Bitbucket repo with 6 months of history. Not deployed. |
 | `core/` | `whyline-core` Forge app (Jira site). Slice 1: scar storage, Teamwork Graph reader, context chain, dev issue panel. |
-| `bitbucket/` | `whyline-bitbucket` Forge app (Slice 4, not started). |
+| `bitbucket/` | `whyline-bitbucket` Forge app (Bitbucket workspace). ScarMap file viewer; scar markers come in Slice 4. |
 
 ## Prerequisites
 
@@ -33,13 +33,23 @@ npm run seed             # creates or completes everything; safe to re-run
 
 ### 2. Deploy the core app
 
+Two apps, because Forge rejects site scopes (Jira, Confluence, graph) and Bitbucket workspace scopes in one app ("Site scopes can not be used with workspace scopes"). Install **core on the Jira site only** and **bitbucket on the workspace only**.
+
 ```bash
 cd core
-forge register           # writes the real app.id into manifest.yml
+forge register           # once; writes the real app.id into manifest.yml
 forge lint
-forge deploy
-forge install            # choose your sandbox site, product Jira
+forge deploy -e development
+forge install -e development -p Jira -s your-site.atlassian.net
+
+cd ../bitbucket
+forge register           # once; this is a separate app with its own id
+forge lint
+forge deploy -e development
+forge install -e development -p Bitbucket -s bitbucket.org/your-workspace
 ```
+
+In Bitbucket, open a source file, then pick **WhyLine ScarMap** from the file viewer dropdown.
 
 Open any seeded issue (for example the incident) and expand **WhyLine context chain (dev)**. Without graph setup, it shows the Jira and KVS links plus a visible "Teamwork Graph not configured" gap.
 
