@@ -18,6 +18,9 @@ export interface IssueInfo {
   assignee?: { accountId: string; displayName?: string };
   reporter?: { accountId: string; displayName?: string };
   links: IssueLinkInfo[];
+  /** Raw ADF description, when requested. */
+  description?: unknown;
+  resolutionDate?: string;
 }
 
 export interface RemoteLinkInfo {

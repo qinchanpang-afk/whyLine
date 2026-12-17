@@ -7,13 +7,15 @@ export type SyncState = 'pending' | 'synced' | 'rejected' | 'failed';
 export interface RepoRef {
   workspace: string;
   slug: string;
-  uuid: string;
+  /** Known when the scar is created from Bitbucket; not when the Archivist records it from Jira. */
+  uuid?: string;
 }
 
 export interface Anchor {
   repo: RepoRef;
   path: string;
-  commit: string;
+  /** Commit the anchor was taken at, when known. */
+  commit?: string;
   startLine: number;
   endLine: number;
   fingerprint: string;

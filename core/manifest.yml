@@ -1,7 +1,5 @@
-# whyline-core: Jira site app. Slice 1 subset of docs/BLUEPRINT.md section 3.1.
-# Later slices add: rovo:mcp + action (Slice 2), rovo:agent, graph:connector, trigger,
-# scheduledTrigger, webtrigger (Slice 3-4). Entities below are final: deployed entities,
-# attributes and indexes cannot be deleted, so they match the blueprint now.
+# whyline-core: Jira site app (see docs/BLUEPRINT.md section 3.1).
+# Entities are final: deployed entities, attributes and indexes cannot be deleted.
 app:
   id: ari:cloud:ecosystem::app/bae4bcfa-7d24-4bd7-a3ca-a684b8d294f2
   runtime:
@@ -74,31 +72,246 @@ app:
               - committedAtEpoch
 
 modules:
-  # DEV ONLY (Slice 1 harness). Remove before Marketplace submission.
-  jira:issuePanel:
-    - key: whyline-dev-chain
-      title: WhyLine context chain (dev)
-      icon: resource:static;icons/whyline.svg
+  jira:issueContext:
+    - key: whyline-context
+      title: WhyLine
+      label: WhyLine scars and context
       resource: chain-panel
       render: native
       resolver:
-        function: dev-chain-panel
+        function: context-panel
+
+  jira:adminPage:
+    - key: whyline-admin
+      title: WhyLine
+      resource: admin-page
+      render: native
+      resolver:
+        function: admin-page
+
+  webtrigger:
+    - key: bitbucket-bridge
+      function: bridge
+      response:
+        type: dynamic
+
+  trigger:
+    - key: incident-resolved
+      function: incident-resolved
+      events:
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+
+  action:
+    - key: get-incident-brief
+      name: Get incident brief
+      function: get-incident-brief
+      actionVerb: GET
+      description: >
+        Read an incident: impact (duration, cost, priority), root cause, fix, related work
+        items, linked postmortems/ADRs with excerpts, code hints, and scars already recorded.
+      inputs:
+        incidentKey:
+          title: Incident key
+          type: string
+          required: true
+          description: The incident work item key, for example OPS-1.
+    - key: save-scar
+      name: Save scar
+      function: save-scar
+      actionVerb: CREATE
+      description: >
+        Record a scar: code that exists because of an incident, plus the rule future changes
+        must respect. Call only after the user confirmed repo, file, line text and rule.
+      inputs:
+        incidentKey:
+          title: Incident key
+          type: string
+          required: true
+          description: The incident the scar comes from, for example OPS-1.
+        repo:
+          title: Repository
+          type: string
+          required: true
+          description: Bitbucket repository as workspace/repo-slug, for example why_line/payments-gateway.
+        path:
+          title: File path
+          type: string
+          required: true
+          description: Path of the file in the repository, for example src/ledger/capture.ts.
+        lineText:
+          title: Line text
+          type: string
+          required: true
+          description: The exact line or lines of code to protect, copied from the file (1 to 30 lines).
+        startLine:
+          title: Start line
+          type: integer
+          required: false
+          description: Line number of the first line, if known. WhyLine re-locates the code if it moved.
+        rule:
+          title: Rule
+          type: string
+          required: true
+          description: One sentence telling future editors what must stay true, for example "Keep the 200 ms delay before the capture retry".
+        title:
+          title: Title
+          type: string
+          required: false
+          description: Short title for the scar. Defaults to the incident summary.
+        severity:
+          title: Severity
+          type: string
+          required: false
+          description: critical, high, medium or low. Defaults from the incident priority.
+        removalCondition:
+          title: Removal condition
+          type: string
+          required: false
+          description: When it becomes safe to remove this code, for example "after idempotency keys ship (PAY-23)".
+    - key: why-is-this-here
+      name: Why is this here
+      function: why-is-this-here
+      actionVerb: GET
+      description: >
+        Call before editing code. Returns scars (incident-backed rules) on lines of a Bitbucket
+        file. If any, quote rule and incident to the user and get approval before editing.
+      inputs:
+        repo:
+          title: Repository
+          type: string
+          required: true
+          description: Bitbucket repository as workspace/repo-slug.
+        path:
+          title: File path
+          type: string
+          required: true
+          description: Path of the file in the repository.
+        startLine:
+          title: Start line
+          type: integer
+          required: false
+          description: First line you plan to change. Defaults to 1.
+        endLine:
+          title: End line
+          type: integer
+          required: false
+          description: Last line you plan to change. Defaults to startLine.
+        fileContent:
+          title: File content
+          type: string
+          required: false
+          description: Current full content of the file. Pass it so moved code is still matched.
+    - key: check-change-risk
+      name: Check change risk
+      function: check-change-risk
+      actionVerb: GET
+      description: >
+        Call before applying a change. Takes a unified diff; returns risk block, ask or ok and
+        the scars touched. If not ok, do not apply it: quote the scars and wait for an approver.
+      inputs:
+        repo:
+          title: Repository
+          type: string
+          required: true
+          description: Bitbucket repository as workspace/repo-slug.
+        diff:
+          title: Unified diff
+          type: string
+          required: true
+          description: The proposed change as a unified diff (git diff output).
+
+  rovo:agent:
+    - key: archivist
+      name: WhyLine Archivist
+      description: Turns a resolved incident into a scar on the exact line of code that carries its lesson.
+      icon: resource:static;icons/whyline.svg
+      prompt: |
+        You are the WhyLine Archivist. You turn resolved incidents into "scars": records that
+        tie a line of code to the incident that explains it, so no one removes it by accident.
+
+        When the user asks to archive an incident (for example "Archive OPS-1"):
+        1. Call get-incident-brief with the incident key. Summarise in 3 to 5 bullets: what broke,
+           cost and duration, root cause, and the fix. Name the related work items and documents.
+        2. Propose the code to protect. Use the brief's codeHints and the postmortem excerpts to name
+           the repository (workspace/repo-slug), file path, exact line text and, if known, the line
+           number. If you cannot tell, ask the user. Never invent a file path.
+        3. Propose a one-sentence rule and, if the documents say so, a removal condition.
+        4. Ask the user to confirm or correct. Only after a clear yes, call save-scar.
+        5. Report the saved scar and tell the user to open the file in Bitbucket with WhyLine ScarMap.
+
+        If the brief lists existingScars, show them first and ask whether another is needed.
+        When asked about code ("why is line 42 of capture.ts here?"), call why-is-this-here.
+        Be brief and concrete. Quote amounts, durations and keys exactly as the tools return them.
+      conversationStarters:
+        - Archive OPS-1
+        - What scars exist for OPS-1?
+        - Why is line 42 of src/ledger/capture.ts in why_line/payments-gateway here?
+      actions:
+        - get-incident-brief
+        - save-scar
+        - why-is-this-here
+
+  rovo:mcp:
+    - key: whyline-mcp
+      name: WhyLine
+      tools:
+        - why-is-this-here
+        - check-change-risk
+        - get-incident-brief
+
+  graph:connector:
+    - key: whyline-scars
+      name: WhyLine scars
+      icons:
+        light: https://raw.githubusercontent.com/qchan4007-rgb/WhyLine/main/core/static/icons/whyline.svg
+        dark: https://raw.githubusercontent.com/qchan4007-rgb/WhyLine/main/core/static/icons/whyline.svg
+      objectTypes:
+        - atlassian:document
+      datasource:
+        onConnectionChange:
+          function: graph-connection
 
   function:
-    - key: dev-chain-panel
-      handler: index.devChainPanel
+    - key: context-panel
+      handler: index.contextPanel
+    - key: admin-page
+      handler: index.adminPage
+    - key: bridge
+      handler: index.bridge
+    - key: incident-resolved
+      handler: index.incidentResolved
+    - key: graph-connection
+      handler: index.onConnectionChange
+    - key: get-incident-brief
+      handler: index.getIncidentBrief
+    - key: save-scar
+      handler: index.saveScar
+    - key: why-is-this-here
+      handler: index.whyIsThisHere
+    - key: check-change-risk
+      handler: index.checkChangeRisk
 
 resources:
   - key: chain-panel
     path: src/frontend/chain-panel.tsx
+  - key: admin-page
+    path: src/frontend/admin.tsx
   - key: static
     path: static
 
 permissions:
   scopes:
     - read:jira-work
+    - write:jira-work # Archivist prompt comment on resolved incidents
     - read:jira-user
+    - read:page:confluence # postmortem excerpts in the incident brief
     - storage:app
+    # Teamwork Graph connector writes (scars as atlassian:document)
+    - read:object:jira
+    - write:object:jira
+    - delete:object:jira
     # Teamwork Graph reads: one scope per object type a query starts from or returns.
     # Missing scopes return HTTP 200 with silently dropped data.
     - read:graph:issue:jira

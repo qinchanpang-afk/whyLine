@@ -1,4 +1,5 @@
-import { fingerprint, overlaps, relocate, sliceLines, type AnchorMatch } from './fingerprint';
+import { fingerprint, normalizeLine, overlaps, relocate, sliceLines, splitLines, type AnchorMatch } from './fingerprint';
+import { parseUnifiedDiff } from './diff';
 import { fileKeyOf, type Evidence, type Injury, type Owner, type RepoRef, type ScarRecord, type Severity } from './types';
 import { newScarId } from './ulid';
 import { assertValidScar } from './validate';
@@ -7,7 +8,7 @@ import type { ScarRepository } from './repository';
 export interface CreateScarInput {
   repo: RepoRef;
   path: string;
-  commit: string;
+  commit?: string;
   startLine: number;
   endLine: number;
   /** Full file content at `commit`; the snippet + fingerprint are taken from it. */
@@ -38,7 +39,7 @@ export class ScarService {
   async create(input: CreateScarInput): Promise<ScarRecord> {
     const lines = sliceLines(input.fileContent, input.startLine, input.endLine);
     if (lines.length === 0 || lines.every((l) => !l.trim())) {
-      throw new Error(`Lines ${input.startLine}-${input.endLine} of ${input.path} are empty at ${input.commit.slice(0, 12)}`);
+      throw new Error(`Lines ${input.startLine}-${input.endLine} of ${input.path} are empty${input.commit ? ` at ${input.commit.slice(0, 12)}` : ''}`);
     }
     const now = this.clock();
     const record: ScarRecord = {
@@ -53,7 +54,7 @@ export class ScarService {
       anchor: {
         repo: input.repo,
         path: input.path,
-        commit: input.commit,
+        ...(input.commit ? { commit: input.commit } : {}),
         startLine: input.startLine,
         endLine: input.endLine,
         fingerprint: fingerprint(lines),
@@ -105,6 +106,36 @@ export class ScarService {
 
   listForIncident(incidentKey: string) {
     return this.repo.listByIncident(incidentKey);
+  }
+
+  /**
+   * Scars a unified diff touches: a removed or modified line inside the recorded range,
+   * or a removed line whose text is part of a scar snippet (catches drifted line numbers).
+   */
+  async hitsForDiff(repo: { workspace: string; slug: string }, diff: string) {
+    const hits: Array<{ scar: ScarRecord; path: string; lines: number[]; reason: 'line-overlap' | 'snippet-removed' }> = [];
+    for (const f of parseUnifiedDiff(diff)) {
+      if (f.removed.length === 0) continue;
+      for (const scar of await this.repo.listByFile(fileKeyOf(repo.workspace, repo.slug, f.path))) {
+        if (scar.status !== 'active') continue;
+        const { startLine, endLine } = scar.anchor;
+        const snippet = new Set(splitLines(scar.anchor.snippet).map(normalizeLine).filter(Boolean));
+        const inRange = f.removed.filter((r) => r.line >= startLine && r.line <= endLine);
+        const byText = f.removed.filter((r) => snippet.has(normalizeLine(r.text)));
+        if (inRange.length || byText.length) {
+          hits.push({ scar, path: f.path, lines: [...new Set([...inRange, ...byText].map((r) => r.line))], reason: inRange.length ? 'line-overlap' : 'snippet-removed' });
+        }
+      }
+    }
+    return hits;
+  }
+
+  /** Store a changed record (e.g. graph sync state) under its existing file key. */
+  async update(record: ScarRecord): Promise<ScarRecord> {
+    const next = { ...record, updatedAt: this.clock().toISOString() };
+    assertValidScar(next);
+    await this.repo.put(next, this.fileKey(next));
+    return next;
   }
 
   private fileKey(r: ScarRecord) {

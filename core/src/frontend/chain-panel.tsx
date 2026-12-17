@@ -1,11 +1,15 @@
-// DEV ONLY (Slice 1 harness). UI Kit panel that prints the context chain for this issue.
+// jira:issueContext "WhyLine": scars recorded for this incident, then the context chain.
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Heading, Inline, Link, Lozenge, SectionMessage, Spinner, Stack, Text } from '@forge/react';
+import ForgeReconciler, { Box, Code, Heading, Inline, Link, Lozenge, SectionMessage, Spinner, Stack, Text } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 type Link = { kind: string; ref: string; title?: string; url?: string; via?: string; sources: string[] };
+type Scar = {
+  id: string; title: string; rule: string; severity: string; repo: string; path: string; startLine: number; endLine: number;
+  snippet: string; incident: { incidentKey: string; priority?: string; downtimeMinutes?: number; impact?: { amount?: number; currency?: string } };
+};
 type Result =
-  | { ok: true; ms: number; chain: { root: string; incidents: string[]; links: Link[]; gaps: string[]; graph: { enabled: boolean; queried: number; nodes: number } } }
+  | { ok: true; ms: number; chain: { root: string; incidents: string[]; links: Link[]; scars: Scar[]; gaps: string[]; graph: { enabled: boolean; queried: number; nodes: number } } }
   | { ok: false; error: string };
 
 const ORDER = ['code', 'incident', 'jira-issue', 'confluence-page', 'person', 'team', 'other'];
@@ -25,6 +29,18 @@ function App() {
   const { chain } = res;
   return (
     <Stack space="space.200">
+      {chain.scars.map((s) => (
+        <Box key={s.id} padding="space.100" backgroundColor="color.background.warning">
+          <Stack space="space.050">
+            <Inline space="space.100" alignBlock="center">
+              <Lozenge appearance="removed" isBold>scar · {s.severity}</Lozenge>
+              <Link href={`https://bitbucket.org/${s.repo}/src/HEAD/${s.path}#lines-${s.startLine}`} openNewTab>{s.path}:{s.startLine}</Link>
+            </Inline>
+            <Code>{s.snippet}</Code>
+            <Text weight="medium">{s.rule}</Text>
+          </Stack>
+        </Box>
+      ))}
       <Text>
         {chain.links.length} links in {res.ms} ms. Graph: {chain.graph.enabled ? `${chain.graph.nodes} nodes from ${chain.graph.queried} queries` : 'off'}
       </Text>

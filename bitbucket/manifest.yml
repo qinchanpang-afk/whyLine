@@ -1,9 +1,9 @@
 # whyline-bitbucket: Bitbucket workspace app (docs/BLUEPRINT.md section 3.2).
 # Separate from core because Forge rejects site scopes (Jira/Confluence/graph) and
-# Bitbucket workspace scopes in one app. Slice 4 adds scar markers (via core's
-# web trigger bridge) and the pull request panel.
+# Bitbucket workspace scopes in one app. Scars come from core's read-only web trigger
+# bridge (URL + secret pasted on the workspace settings page).
 app:
-  id: ari:cloud:ecosystem::app/REPLACE-WITH-forge-register
+  id: ari:cloud:ecosystem::app/7d450a47-ab89-436a-b5b0-541cb9632605
   runtime:
     name: nodejs22.x
     memoryMB: 256
@@ -19,6 +19,14 @@ modules:
         function: scarmap-resolver
       filePattern: ".*\\.(ts|tsx|js|jsx|mjs|py|go|java|kt|rb|cs|php)$"
 
+  bitbucket:workspaceSettingsMenuPage:
+    - key: whyline-settings
+      title: WhyLine
+      resource: settings
+      render: native
+      resolver:
+        function: scarmap-resolver
+
   function:
     - key: scarmap-resolver
       handler: index.handler
@@ -26,7 +34,16 @@ modules:
 resources:
   - key: scarmap
     path: src/frontend/scarmap.tsx
+  - key: settings
+    path: src/frontend/settings.tsx
 
 permissions:
   scopes:
     - read:repository:bitbucket
+    - storage:app
+  external:
+    fetch:
+      backend:
+        # whyline-core web trigger hosts (v1 and v2 URL formats); see src/bridge.ts
+        - "*.hello.atlassian-dev.net"
+        - "*.webtrigger.atlassian.app"

@@ -140,7 +140,7 @@ export class ContextChainService {
         kind: 'code',
         ref: `${a.path}:${a.startLine}-${a.endLine}`,
         title: s.rule,
-        url: `https://bitbucket.org/${a.repo.workspace}/${a.repo.slug}/src/${a.commit}/${a.path}#lines-${a.startLine}:${a.endLine}`,
+        url: `https://bitbucket.org/${a.repo.workspace}/${a.repo.slug}/src/${a.commit ?? 'HEAD'}/${a.path}#lines-${a.startLine}:${a.endLine}`,
         via: `scar ${s.id} (${s.injury.incidentKey})`,
       }, 'kvs');
     }

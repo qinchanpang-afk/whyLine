@@ -1,7 +1,7 @@
-// DEV ONLY (Slice 1 harness): shows the live context chain on any Jira issue.
-// Remove the jira:issuePanel module before the Marketplace submission.
+// jira:issueContext "WhyLine": the context chain and scars for the open issue.
 import Resolver from '@forge/resolver';
 import { contextChain } from '../wiring';
+import { scarView } from '../scars/view';
 
 const resolver = new Resolver();
 
@@ -12,7 +12,7 @@ resolver.define('getChain', async (req) => {
   const started = Date.now();
   try {
     const chain = await contextChain().fromIssue(issueKey, ctx.cloudId);
-    return { ok: true, chain, ms: Date.now() - started };
+    return { ok: true, chain: { ...chain, scars: chain.scars.map((s) => scarView(s)) }, ms: Date.now() - started };
   } catch (e) {
     console.error('getChain failed', e);
     return { ok: false, error: (e as Error).message };

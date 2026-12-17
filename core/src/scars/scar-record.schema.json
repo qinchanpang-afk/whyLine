@@ -17,12 +17,12 @@
     "anchor": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["repo", "path", "commit", "startLine", "endLine", "fingerprint", "snippet"],
+      "required": ["repo", "path", "startLine", "endLine", "fingerprint", "snippet"],
       "properties": {
         "repo": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["workspace", "slug", "uuid"],
+          "required": ["workspace", "slug"],
           "properties": {
             "workspace": { "type": "string", "minLength": 1 },
             "slug": { "type": "string", "minLength": 1 },
