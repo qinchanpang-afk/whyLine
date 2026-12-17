@@ -1,0 +1,67 @@
+# WhyLine: judge testing guide
+
+WhyLine is two Forge apps because Forge does not allow Jira/Confluence site scopes and Bitbucket workspace scopes in one app. Install both, pair them once (2 minutes), then record and view a scar.
+
+> **Owner note (delete before submitting):** fill in the two installation links from the Forge developer console (app → Distribution → Sharing, production environment). Do **not** submit a Marketplace listing for these app IDs: a listed (licensed) app loses its sharing links. If you also give judges access to the demo site, add the invite details in section 0.
+
+## 0. Fastest path: our demo site (optional)
+
+`[OWNER: if offering it, state how judges get access, e.g. "send your Atlassian email to … and we invite you to the demo site and the why_line Bitbucket workspace". Otherwise delete this section.]`
+
+On the demo site everything is installed, paired and seeded. Skip to section 3.
+
+## 1. Install
+
+| App | Install on | Link |
+|---|---|---|
+| **WhyLine** (`whyline-core`) | Your Jira site, then Confluence on the same site | `[OWNER: Jira installation link]` `[OWNER: Confluence installation link]` |
+| **WhyLine for Bitbucket** (`whyline-bitbucket`) | Your Bitbucket Cloud workspace | `[OWNER: Bitbucket installation link]` |
+
+Requirements: Jira Service Management (for an incident work type), Confluence, and Rovo enabled on the site. You need admin rights on the site and the workspace.
+
+## 2. Pair Bitbucket with your site
+
+1. Jira → **Settings (gear) → Apps → WhyLine**. Copy the **Bridge URL**, click **Show** and copy the **Bridge secret**.
+2. Bitbucket → **Workspace settings → Forge apps → WhyLine**. Paste both and click **Test and save**. You should see *Connected*.
+
+## 3. Test data
+
+**Option A, demo data (recommended, about 5 minutes).** From the repository: `cd seed`, copy `.env.example` to `.env`, fill in your sandbox site, email, an [API token](https://id.atlassian.com/manage-profile/security/api-tokens) and your workspace, then `npm run seed` (Node 22 or later, no dependencies). It creates Jira project `PAY`, JSM project `OPS` with incident `OPS-1` (a P1 costing $40,000), Confluence space `ENG` with the postmortem and ADR-007, and the Bitbucket repo `payments-gateway`.
+
+**Option B, your own data.** Any JSM incident whose description has an `Impact` section (for example `Duration: 2 hours`, `Cost: $5,000`), linked Confluence pages, and any code file in a Bitbucket repository of the paired workspace.
+
+## 4. What to try
+
+**A. Archive an incident (Rovo agent).**
+1. Open Rovo chat → agents → **WhyLine Archivist**.
+2. Say `Archive OPS-1`. It summarises the incident (P1, 3 hours, $40,000, root cause) and proposes `src/ledger/capture.ts`, `await sleep(200);`, and a rule.
+3. If it asks for the repository, answer `<your-workspace>/payments-gateway`. Confirm. It replies with the saved scar.
+
+**B. See it in Bitbucket (ScarMap).**
+1. Open `payments-gateway` → `src/ledger/capture.ts`.
+2. In the file viewer dropdown above the code, choose **WhyLine ScarMap**.
+3. Line 42 is highlighted and a yellow strip lists the scar. Click **Why?** for the incident, cost, related PAY work items, postmortem and ADR.
+4. Open any other file: *No scars recorded for this file*.
+
+**C. See it in Jira.** Open `OPS-1`. The right sidebar has a **WhyLine** panel with the scar and the incident's context chain.
+
+**D. Incident-resolved prompt.** Create a new incident in `OPS`, give it an `Impact` section and resolve it. Within about 3 minutes WhyLine comments once: *"WhyLine Archivist: OPS-n is resolved…"*. Incidents that already have a scar are skipped.
+
+**E. Coding agent over MCP (needs a site admin).**
+1. admin.atlassian.com → Apps → your site → Connected apps → **WhyLine** → enable the MCP tools.
+2. In an MCP client, add `https://mcp.atlassian.com/forge/<core app id>` (OAuth sign-in). For Claude Code:
+   `claude mcp add --transport http whyline https://mcp.atlassian.com/forge/[OWNER: core app uuid]`
+3. Ask *"Before you edit it, why is line 42 of src/ledger/capture.ts in why_line/payments-gateway here?"* (use your workspace name). The `why-is-this-here` tool returns the scar with a STOP verdict.
+4. Ask the agent to delete that line and check the diff with `check-change-risk`: it returns `block`.
+
+**F. Teamwork Graph (needs an org admin).** admin.atlassian.com → Apps → your site → Connected apps → WhyLine → **Connections** → connect **WhyLine scars**. Archive another incident. The Jira admin page shows *connected*, and the scar is pushed to the Teamwork Graph as a document associated with the incident.
+
+## Troubleshooting
+
+| You see | Do this |
+|---|---|
+| ScarMap: *Connect WhyLine core to see scars* | Do section 2. |
+| ScarMap: *Bad bridge secret* | The secret was rotated in Jira. Paste the new one in Bitbucket. |
+| Archivist: *does not exist or you cannot see it* | Check the key and that your user can open the incident. |
+| Archivist: *is not an incident* | Scars come from incidents; use a JSM incident work type. |
+| No Rovo agent | Rovo must be enabled on the site. |
