@@ -265,8 +265,8 @@ modules:
     - key: whyline-scars
       name: WhyLine scars
       icons:
-        light: https://raw.githubusercontent.com/qchan4007-rgb/WhyLine/main/core/static/icons/whyline.svg
-        dark: https://raw.githubusercontent.com/qchan4007-rgb/WhyLine/main/core/static/icons/whyline.svg
+        light: https://raw.githubusercontent.com/qinchanpang-afk/WhyLine/main/core/static/icons/whyline.svg
+        dark: https://raw.githubusercontent.com/qinchanpang-afk/WhyLine/main/core/static/icons/whyline.svg
       objectTypes:
         - atlassian:document
       datasource:
