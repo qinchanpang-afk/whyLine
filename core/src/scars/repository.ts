@@ -16,7 +16,8 @@ export function toEntity(record: ScarRecord, fileKey: string): ScarEntity {
     incidentKey: record.injury.incidentKey,
     status: record.status,
     syncState: record.graph.syncState,
-    updatedAtEpoch: Date.parse(record.updatedAt),
+    // Custom Entity "integer" is 32-bit: store Unix seconds, not milliseconds.
+    updatedAtEpoch: Math.floor(Date.parse(record.updatedAt) / 1000),
     record,
   };
 }

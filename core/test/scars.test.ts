@@ -95,3 +95,12 @@ describe('ScarService', () => {
     await expect(s.create(createInput({ injury: { incidentKey: 'ops-1' } }))).rejects.toBeInstanceOf(ScarValidationError);
   });
 });
+
+describe('toEntity', () => {
+  it('stores updatedAtEpoch as whole Unix seconds that fit a 32-bit integer', async () => {
+    const { toEntity } = await import('../src/scars/repository');
+    const e = toEntity({ anchor: { startLine: 42, endLine: 42 }, injury: { incidentKey: 'OPS-1' }, status: 'active', graph: { syncState: 'pending' }, updatedAt: '2026-12-18T06:01:24.567Z' } as never, 'k');
+    expect(e.updatedAtEpoch).toBe(1797573684);
+    expect(Number.isInteger(e.updatedAtEpoch) && e.updatedAtEpoch < 2 ** 31).toBe(true);
+  });
+});

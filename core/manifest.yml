@@ -79,7 +79,7 @@ modules:
       resource: chain-panel
       render: native
       resolver:
-        function: context-panel
+        function: context-panel-fn
 
   jira:adminPage:
     - key: whyline-admin
@@ -87,17 +87,17 @@ modules:
       resource: admin-page
       render: native
       resolver:
-        function: admin-page
+        function: admin-page-fn
 
   webtrigger:
     - key: bitbucket-bridge
-      function: bridge
+      function: bridge-fn
       response:
         type: dynamic
 
   trigger:
     - key: incident-resolved
-      function: incident-resolved
+      function: incident-resolved-fn
       events:
         - avi:jira:updated:issue
       filter:
@@ -106,7 +106,7 @@ modules:
   action:
     - key: get-incident-brief
       name: Get incident brief
-      function: get-incident-brief
+      function: get-incident-brief-fn
       actionVerb: GET
       description: >
         Read an incident: impact (duration, cost, priority), root cause, fix, related work
@@ -119,7 +119,7 @@ modules:
           description: The incident work item key, for example OPS-1.
     - key: save-scar
       name: Save scar
-      function: save-scar
+      function: save-scar-fn
       actionVerb: CREATE
       description: >
         Record a scar: code that exists because of an incident, plus the rule future changes
@@ -172,7 +172,7 @@ modules:
           description: When it becomes safe to remove this code, for example "after idempotency keys ship (PAY-23)".
     - key: why-is-this-here
       name: Why is this here
-      function: why-is-this-here
+      function: why-is-this-here-fn
       actionVerb: GET
       description: >
         Call before editing code. Returns scars (incident-backed rules) on lines of a Bitbucket
@@ -205,7 +205,7 @@ modules:
           description: Current full content of the file. Pass it so moved code is still matched.
     - key: check-change-risk
       name: Check change risk
-      function: check-change-risk
+      function: check-change-risk-fn
       actionVerb: GET
       description: >
         Call before applying a change. Takes a unified diff; returns risk block, ask or ok and
@@ -271,26 +271,26 @@ modules:
         - atlassian:document
       datasource:
         onConnectionChange:
-          function: graph-connection
+          function: graph-connection-fn
 
   function:
-    - key: context-panel
+    - key: context-panel-fn
       handler: index.contextPanel
-    - key: admin-page
+    - key: admin-page-fn
       handler: index.adminPage
-    - key: bridge
+    - key: bridge-fn
       handler: index.bridge
-    - key: incident-resolved
+    - key: incident-resolved-fn
       handler: index.incidentResolved
-    - key: graph-connection
+    - key: graph-connection-fn
       handler: index.onConnectionChange
-    - key: get-incident-brief
+    - key: get-incident-brief-fn
       handler: index.getIncidentBrief
-    - key: save-scar
+    - key: save-scar-fn
       handler: index.saveScar
-    - key: why-is-this-here
+    - key: why-is-this-here-fn
       handler: index.whyIsThisHere
-    - key: check-change-risk
+    - key: check-change-risk-fn
       handler: index.checkChangeRisk
 
 resources:

@@ -21,16 +21,21 @@ export function promptComment(key: string) {
 
 export async function incidentResolved(event: any) {
   const key: string | undefined = event?.issue?.key;
-  if (!key) return;
+  // Every early exit logs why, so `forge logs` explains a missing comment.
+  const skip = (why: string) => console.log(`Archivist skipped ${key ?? '(no key)'}: ${why}`);
+  if (!key) return skip('event has no issue key');
   const items = event?.changelog?.items;
-  if (Array.isArray(items) && !items.some((i: any) => i?.field === 'status' || i?.fieldId === 'status')) return;
+  if (Array.isArray(items) && !items.some((i: any) => i?.field === 'status' || i?.fieldId === 'status'))
+    return skip(`not a status change (${items.map((i: any) => i?.fieldId ?? i?.field).join(', ')})`);
 
   const jira = new ForgeJira('app');
   const issue = await jira.getIssue(key);
-  if (!issue || !isIncidentType(issue.issueType) || issue.statusCategory !== 'done') return;
+  if (!issue) return skip('the app cannot read the issue (403/404): check the app has Browse projects on this project');
+  if (!isIncidentType(issue.issueType)) return skip(`issue type "${issue.issueType}" is not an incident type`);
+  if (issue.statusCategory !== 'done') return skip(`status "${issue.status}" is in category "${issue.statusCategory}", not done`);
   const marker = `archivist-prompted:${key}`;
-  if (await kvs.get(marker)) return;
-  if ((await scarService().listForIncident(key)).length) return;
+  if (await kvs.get(marker)) return skip('already prompted once');
+  if ((await scarService().listForIncident(key)).length) return skip('it already has a scar');
 
   await jira.addComment(key, promptComment(key));
   await kvs.set(marker, new Date().toISOString());
