@@ -34,6 +34,7 @@ WhyLine turns a resolved incident into a **scar**: a record pinned to the exact 
 - **WhyLine ScarMap (Bitbucket).** A file viewer that highlights scar lines and lists them above the code. **Why?** opens a card with the rule, incident, cost and downtime, related work items, postmortem and ADR. Scars are anchored by a fingerprint of the code, so they follow it when lines move.
 - **MCP server for coding agents.** `why-is-this-here` and `check-change-risk` let Claude Code, Cursor or Rovo Dev ask before they edit. A diff that removes a scar line returns `block`, with the rule and incident to quote back to the developer.
 - **WhyLine sidebar (Jira and JSM).** On every issue: its scars and its context chain (linked incidents, work items, Confluence pages, people).
+- **Demo fallback without Rovo.** A Jira admin page button saves the OPS-1 demo scar through the same code path as the Archivist, so the whole flow can be tried on a site without Rovo chat.
 - **Incident-resolved prompt.** When an incident is resolved without a scar, WhyLine comments once asking the team to archive it.
 - **Teamwork Graph connector.** Scars are pushed as `atlassian:document` objects associated with their incident and work items.
 
@@ -102,7 +103,7 @@ Fill in the **Verified** column only after testing on the deployed app. Claim a 
 
 | Prize | Built | What a judge can check | Verified |
 |---|---|---|---|
-| **Best Agents (Rovo)** | Yes: `rovo:agent` WhyLine Archivist with the `get-incident-brief` and `save-scar` actions | Rovo chat → WhyLine Archivist → `Archive OPS-1` saves a scar that appears in ScarMap | ☐ |
+| **Best Agents (Rovo)** | Yes: `rovo:agent` WhyLine Archivist with the `get-incident-brief` and `save-scar` actions | Rovo chat → WhyLine Archivist → `Archive OPS-1` saves a scar that appears in ScarMap. **Not yet tested: our site has no Rovo chat.** Claim only after it works on a Rovo-enabled site. | ☐ |
 | **Best App with Atlassian MCP** | Yes: `rovo:mcp` with `why-is-this-here`, `check-change-risk`, `get-incident-brief` | Claude Code connected to `mcp.atlassian.com/forge/<app id>` gets `block` for a diff that removes line 42 | ☐ |
 | **Best Apps with Teamwork Graph Integration** | Partly: a `graph:connector` writes scars as `atlassian:document` associated with incident keys. Graph reads via persisted query are optional and per site. | Admin connects *WhyLine scars*; a newly archived scar is pushed (admin page shows *connected*, sync state `synced`) | ☐ |
 | **Best Marketplace Published App** | **No.** Not listed. The apps use Forge sharing links, which a Marketplace listing would disable. | (not claimed) | n/a |
@@ -110,13 +111,13 @@ Fill in the **Verified** column only after testing on the deployed app. Claim a 
 ## Links to fill in
 
 - Demo video (YouTube, public): `[OWNER]`
-- Source code: `[OWNER: GitHub URL]`
+- Source code: https://github.com/qinchanpang-afk/whyLine
 - Installation links: see [JUDGE_GUIDE.md](JUDGE_GUIDE.md) `[OWNER: paste the links there and into Devpost's testing instructions]`
 - Built with: Forge, UI Kit, Rovo agents, Rovo actions, `rovo:mcp`, Forge KVS custom entities, web triggers, Jira events, Teamwork Graph connector (`@forge/teamwork-graph`), Teamwork Graph API, Jira Cloud REST, Confluence REST v2, Bitbucket Cloud REST, TypeScript, React, Vitest.
 
 ## Testing instructions for judges (paste into Devpost)
 
-> WhyLine is two Forge apps: one for your Jira site (also install it on Confluence) and one for your Bitbucket workspace. Install both with the links below, then in Jira go to Settings → Apps → WhyLine, copy the bridge URL and secret, and paste them in Bitbucket under Workspace settings → Forge apps → WhyLine. Full steps, demo data and troubleshooting: `[GitHub URL]/blob/main/submission/JUDGE_GUIDE.md`.
+> WhyLine is two Forge apps: one for your Jira site (also install it on Confluence) and one for your Bitbucket workspace. Install both with the links below, then in Jira go to Settings → Apps → WhyLine, copy the bridge URL and secret, and paste them in Bitbucket under Workspace settings → Forge apps → WhyLine. Full steps, demo data and troubleshooting: https://github.com/qinchanpang-afk/whyLine/blob/main/submission/JUDGE_GUIDE.md.
 > Jira and Confluence: `[link]` · Bitbucket: `[link]`
 
 ## Final pre-submission checklist (before Dec 22, 12:00 PM PST)

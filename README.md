@@ -26,6 +26,7 @@ WhyLine puts that context where the change happens.
 | **Jira / JSM: WhyLine sidebar** | On any issue, the scars recorded for it and the context chain: linked incidents, work items, Confluence pages, people. |
 | **MCP: coding agents** | `why-is-this-here` and `check-change-risk` let Claude Code, Cursor or Rovo Dev ask before they edit. A diff that touches a scar returns `block` with the rule to quote. |
 | **Teamwork Graph** | Each scar is pushed as an `atlassian:document` associated with its incident and work items, so it shows up next to them across Atlassian. |
+| **Jira admin page: demo seed fallback** | For sites without Rovo chat: **Seed demo scar (OPS-1)** saves the same scar through the same code path as the Archivist. Jira admins only; a second click reports that the scar already exists. |
 | **Incident resolved** | When an incident is resolved and has no scar yet, WhyLine comments once asking the team to archive it. |
 
 ## Architecture
@@ -130,6 +131,7 @@ After a manifest change that adds scopes, rerun the install commands with `--upg
 ### 4. Record and see a scar
 
 1. Open Rovo chat, pick **WhyLine Archivist**, say `Archive OPS-1` and confirm the proposed line.
+   **No Rovo chat?** Jira → Settings → Apps → **WhyLine** → set the repository (`<workspace>/payments-gateway`) → **Seed demo scar (OPS-1)**.
 2. In Bitbucket open `src/ledger/capture.ts` in `payments-gateway` and choose **WhyLine ScarMap** in the file viewer dropdown. Line 42 is highlighted; click **Why?**.
 3. Open `OPS-1` in Jira: the **WhyLine** panel in the right sidebar lists the scar.
 
@@ -159,7 +161,8 @@ cd ..\seed;   npm test
 - **Scars saved before the graph connector is connected stay `pending`.** There is no background resync yet.
 - **`rovo:mcp` and the Teamwork Graph APIs are Preview** on Forge. A site admin must enable the MCP tools and connect the connector.
 - **Teamwork Graph reads** depend on a persisted Cypher query that must be registered per site; without it the Jira panel says so and uses Jira REST only.
-- The incident-resolved trigger can take up to 3 minutes to fire.
+- The incident-resolved trigger can take up to 3 minutes to fire. Forge sends no events for issues the app cannot browse: in a JSM project, give the `atlassian-addons-project-access` role **Browse projects** and **Add comments**.
+- **The seed button is demo-only.** It always saves the OPS-1 scar from the demo data.
 - **Not on the Atlassian Marketplace.** The apps are distributed with Forge sharing links.
 
 ## Security and data
