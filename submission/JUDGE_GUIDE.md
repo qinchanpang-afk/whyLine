@@ -17,7 +17,7 @@ On the demo site everything is installed, paired and seeded. Skip to section 3.
 | **WhyLine** (`whyline-core`) | Your Jira site, then Confluence on the same site | `[OWNER: Jira installation link]` `[OWNER: Confluence installation link]` |
 | **WhyLine for Bitbucket** (`whyline-bitbucket`) | Your Bitbucket Cloud workspace | `[OWNER: Bitbucket installation link]` |
 
-Requirements: Jira Service Management (for an incident work type), Confluence, and Rovo enabled on the site. You need admin rights on the site and the workspace.
+Requirements: Jira Service Management (for an incident work type), Confluence, and Rovo enabled on the site (without Rovo, see the manual fallback in 4A). You need admin rights on the site and the workspace.
 
 ## 2. Pair Bitbucket with your site
 
@@ -36,6 +36,8 @@ Requirements: Jira Service Management (for an incident work type), Confluence, a
 1. Open Rovo chat → agents → **WhyLine Archivist**.
 2. Say `Archive OPS-1`. It summarises the incident (P1, 3 hours, $40,000, root cause) and proposes `src/ledger/capture.ts`, `await sleep(200);`, and a rule.
 3. If it asks for the repository, answer `<your-workspace>/payments-gateway`. Confirm. It replies with the saved scar.
+
+**No Rovo chat on your site? Use the manual fallback.** Jira → **Settings (gear) → Apps → WhyLine** → **Demo: seed the OPS-1 scar**. Set the repository to `<your-workspace>/payments-gateway` and click **Seed demo scar (OPS-1)**. It runs the same save logic as the Archivist and saves the same scar: line 42 of `src/ledger/capture.ts`, `await sleep(200);`, linked to OPS-1 and its PAY work items, postmortem and ADR. You see *Scar saved*; a second click shows *This scar already exists*. Jira admins only. Then continue with B.
 
 **B. See it in Bitbucket (ScarMap).**
 1. Open `payments-gateway` → `src/ledger/capture.ts`.
@@ -64,4 +66,5 @@ Requirements: Jira Service Management (for an incident work type), Confluence, a
 | ScarMap: *Bad bridge secret* | The secret was rotated in Jira. Paste the new one in Bitbucket. |
 | Archivist: *does not exist or you cannot see it* | Check the key and that your user can open the incident. |
 | Archivist: *is not an incident* | Scars come from incidents; use a JSM incident work type. |
-| No Rovo agent | Rovo must be enabled on the site. |
+| No Rovo agent | Rovo must be enabled on the site, or use the manual fallback under 4A. |
+| No incident-resolved comment (4D) | The app needs **Browse projects** and **Add comments** in the OPS project: Project settings → Permissions, add project role `atlassian-addons-project-access`. Forge sends no events for issues the app can't browse. |
