@@ -37,7 +37,13 @@ export async function incidentResolved(event: any) {
   if (await kvs.get(marker)) return skip('already prompted once');
   if ((await scarService().listForIncident(key)).length) return skip('it already has a scar');
 
-  await jira.addComment(key, promptComment(key));
+  // Marker first: a second event arriving while the comment is posted must not post another.
   await kvs.set(marker, new Date().toISOString());
+  try {
+    await jira.addComment(key, promptComment(key));
+  } catch (e) {
+    await kvs.delete(marker); // let the next update retry
+    throw e;
+  }
   console.log(`Archivist prompt posted on ${key}`);
 }

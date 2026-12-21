@@ -5,6 +5,7 @@ import { briefEvidence, buildBrief } from '../incident/brief';
 import { ForgeConfluence } from '../incident/forge-confluence';
 import { pushScar } from '../graph/writer';
 import { fingerprint, splitLines } from '../scars/fingerprint';
+import { stableScarId } from '../scars/ulid';
 import { fileKeyOf, type Severity } from '../scars/types';
 import { scarView } from '../scars/view';
 import { scarService } from '../wiring';
@@ -97,6 +98,7 @@ export const saveScar = action(async (p) => {
     : b.injury.priority === 'P1' ? 'critical' : b.injury.priority === 'P2' ? 'high' : 'medium';
 
   const created = await scars.create({
+    id: stableScarId(`${key}|${fileKeyOf(repo.workspace, repo.slug, path)}|${fp}`),
     repo, path, startLine, endLine: startLine + lines.length - 1,
     // The Archivist has no file content: pad so the snippet lands on startLine.
     // ScarMap and why-is-this-here re-locate it against the real file by fingerprint.

@@ -4,6 +4,7 @@ import { buildTimeline, SCAR_FILE, SCAR_LINE_TEXT } from '../../seed/src/repo-hi
 import { fingerprint, relocate } from '../src/scars/fingerprint';
 import { MemoryScarRepository } from '../src/scars/repository';
 import { ScarService } from '../src/scars/service';
+import { stableScarId } from '../src/scars/ulid';
 import { ScarValidationError } from '../src/scars/validate';
 
 const timeline = buildTimeline({ key: (id: string) => (id.startsWith('ops') ? 'OPS-1' : 'PAY-1') });
@@ -93,6 +94,15 @@ describe('ScarService', () => {
     await expect(s.create(createInput({ startLine: 999, endLine: 999 }))).rejects.toThrow(/empty/);
     await expect(s.create(createInput({ commit: 'not-a-sha' }))).rejects.toBeInstanceOf(ScarValidationError);
     await expect(s.create(createInput({ injury: { incidentKey: 'ops-1' } }))).rejects.toBeInstanceOf(ScarValidationError);
+  });
+});
+
+describe('stableScarId', () => {
+  it('is repeatable and passes the id pattern', () => {
+    const id = stableScarId('OPS-1|file|sha256:x');
+    expect(id).toBe(stableScarId('OPS-1|file|sha256:x'));
+    expect(id).not.toBe(stableScarId('OPS-2|file|sha256:x'));
+    expect(id).toMatch(/^scar_[0-9A-HJKMNP-TV-Z]{26}$/);
   });
 });
 

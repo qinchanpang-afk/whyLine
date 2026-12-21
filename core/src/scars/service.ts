@@ -8,6 +8,8 @@ import type { ScarRepository } from './repository';
 const MIN_TEXT_MATCH = 12;
 
 export interface CreateScarInput {
+  /** Fixed id, so a repeated save overwrites instead of adding a second scar. */
+  id?: string;
   repo: RepoRef;
   path: string;
   commit?: string;
@@ -46,7 +48,7 @@ export class ScarService {
     const now = this.clock();
     const record: ScarRecord = {
       schemaVersion: '1.0',
-      id: newScarId(now.getTime()),
+      id: input.id ?? newScarId(now.getTime()),
       status: 'active',
       title: input.title,
       ...(input.summary ? { summary: input.summary } : {}),

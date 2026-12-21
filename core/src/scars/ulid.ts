@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford base32
 
@@ -17,4 +17,11 @@ export function ulid(now = Date.now()): string {
 }
 
 export const newScarId = (now?: number) => `scar_${ulid(now)}`;
-export const newConsultationId = (now?: number) => `cons_${ulid(now)}`;
+
+/** Same input, same id: two racing saves of one scar write the same row instead of two. */
+export function stableScarId(key: string): string {
+  const h = createHash('sha256').update(key).digest();
+  let out = '';
+  for (let i = 0; i < 26; i++) out += ALPHABET[h[i] % 32];
+  return `scar_${out}`;
+}

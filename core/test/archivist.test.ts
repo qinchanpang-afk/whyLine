@@ -81,6 +81,17 @@ describe('check-change-risk', () => {
     expect((await s.hitsForDiff(repo, near))[0]?.reason).toBe('snippet-removed');
   });
 
+  it('a repeated save with the same id leaves one scar', async () => {
+    const s = new ScarService(new MemoryScarRepository());
+    const input = {
+      id: 'scar_00000000000000000000000000', repo, path: 'a.ts', startLine: 1, endLine: 1, fileContent: 'await sleep(200);',
+      title: 't', rule: 'r', severity: 'high' as const,
+      injury: { incidentKey: 'OPS-1' }, owners: [{ accountId: 'acc-1', role: 'approver' as const }], createdBy: 'acc-1',
+    };
+    await Promise.all([s.create(input), s.create(input)]);
+    expect(await s.listForIncident('OPS-1')).toHaveLength(1);
+  });
+
   it('ignores unrelated changes and pure insertions', async () => {
     const s = await seeded();
     expect(await s.hitsForDiff(repo, `--- a/${SCAR_FILE}\n+++ b/${SCAR_FILE}\n@@ -${line},1 +${line},2 @@\n+    // note\n     await sleep(200);\n`)).toEqual([]);
