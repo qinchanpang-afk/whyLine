@@ -81,6 +81,19 @@ describe('check-change-risk', () => {
     expect((await (await seeded()).listForFile(repo, SCAR_FILE, shifted))[0]).toMatchObject({ anchorMatch: 'relocated', startLine: line + 2 });
   });
 
+  it('treats a removed "-- x" line as a removal, not a file header', () => {
+    const diff = '--- a/q.ts\n+++ b/q.ts\n@@ -1,3 +1,2 @@\n-- x\n keep\n-scar\n+new\n';
+    expect(parseUnifiedDiff(diff)).toEqual([{ path: 'q.ts', removed: [{ line: 1, text: '- x' }, { line: 3, text: 'scar' }] }]);
+  });
+
+  it('parses several hunks and files', () => {
+    const diff = '--- a/a.ts\n+++ b/a.ts\n@@ -1,1 +1,1 @@\n-a\n+b\n@@ -9,2 +9,1 @@\n ctx\n-gone\n\\ No newline at end of file\n--- a/b.ts\n+++ b/b.ts\n@@ -2 +2 @@\n-z\n+y\n';
+    expect(parseUnifiedDiff(diff)).toEqual([
+      { path: 'a.ts', removed: [{ line: 1, text: 'a' }, { line: 10, text: 'gone' }] },
+      { path: 'b.ts', removed: [{ line: 2, text: 'z' }] },
+    ]);
+  });
+
   it('parses deleted files under their old path', () => {
     expect(parseUnifiedDiff('--- a/x.ts\n+++ /dev/null\n@@ -1,1 +0,0 @@\n-gone\n')).toEqual([{ path: 'x.ts', removed: [{ line: 1, text: 'gone' }] }]);
   });

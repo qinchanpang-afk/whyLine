@@ -14,6 +14,7 @@ type Payload = Record<string, unknown> & { context?: { accountId?: string } };
 class InputError extends Error {}
 
 const KEY_RE = /^[A-Z][A-Z0-9_]+-\d+$/;
+const MAX_START_LINE = 1_000_000;
 const SEVERITIES: Severity[] = ['critical', 'high', 'medium', 'low'];
 
 function str(p: Payload, name: string, max = 2000): string {
@@ -77,6 +78,8 @@ export const saveScar = action(async (p) => {
   while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
   if (lines.length === 0 || lines.length > 30) throw new InputError('"lineText" must be 1 to 30 lines of code copied from the file');
   const startLine = optInt(p, 'startLine') ?? 1;
+  // The snippet is padded with startLine - 1 blank lines below: an unbounded value exhausts memory.
+  if (startLine > MAX_START_LINE) throw new InputError(`"startLine" must be at most ${MAX_START_LINE}`);
   const rule = str(p, 'rule', 300);
 
   const b = await brief(key);
