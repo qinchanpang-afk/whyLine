@@ -68,6 +68,19 @@ describe('check-change-risk', () => {
     expect(hits[0]?.reason).toBe('snippet-removed');
   });
 
+  it('does not match tiny snippet lines such as "}" by text', async () => {
+    const s = new ScarService(new MemoryScarRepository());
+    await s.create({
+      repo, path: 'a.ts', startLine: 10, endLine: 12, fileContent: '\n'.repeat(9) + 'if (x) {\n  await sleep(200);\n}',
+      title: 't', rule: 'r', severity: 'critical',
+      injury: { incidentKey: 'OPS-1' }, owners: [{ accountId: 'acc-1', role: 'approver' }], createdBy: 'acc-1',
+    });
+    const far = '--- a/a.ts\n+++ b/a.ts\n@@ -90,2 +90,1 @@\n-}\n-  return;\n';
+    expect(await s.hitsForDiff(repo, far)).toEqual([]);
+    const near = '--- a/a.ts\n+++ b/a.ts\n@@ -90,1 +90,0 @@\n-  await sleep(200);\n';
+    expect((await s.hitsForDiff(repo, near))[0]?.reason).toBe('snippet-removed');
+  });
+
   it('ignores unrelated changes and pure insertions', async () => {
     const s = await seeded();
     expect(await s.hitsForDiff(repo, `--- a/${SCAR_FILE}\n+++ b/${SCAR_FILE}\n@@ -${line},1 +${line},2 @@\n+    // note\n     await sleep(200);\n`)).toEqual([]);

@@ -5,6 +5,8 @@ import { newScarId } from './ulid';
 import { assertValidScar } from './validate';
 import type { ScarRepository } from './repository';
 
+const MIN_TEXT_MATCH = 12;
+
 export interface CreateScarInput {
   repo: RepoRef;
   path: string;
@@ -119,7 +121,8 @@ export class ScarService {
       for (const scar of await this.repo.listByFile(fileKeyOf(repo.workspace, repo.slug, f.path))) {
         if (scar.status !== 'active') continue;
         const { startLine, endLine } = scar.anchor;
-        const snippet = new Set(splitLines(scar.anchor.snippet).map(normalizeLine).filter(Boolean));
+        // Short lines ("}", "return;") appear all over a file: matching them by text would block unrelated edits.
+        const snippet = new Set(splitLines(scar.anchor.snippet).map(normalizeLine).filter((l) => l.length >= MIN_TEXT_MATCH));
         const inRange = f.removed.filter((r) => r.line >= startLine && r.line <= endLine);
         const byText = f.removed.filter((r) => snippet.has(normalizeLine(r.text)));
         if (inRange.length || byText.length) {
