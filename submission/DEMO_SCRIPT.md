@@ -1,82 +1,144 @@
-# WhyLine: demo video script
+# WhyLine: demo video script (final)
 
-**Target: 2:50 (hard limit under 5:00).** Public YouTube video. No music, or only your own. No third-party logos beyond the Atlassian products being shown. Narration is short, plain English; read it at a calm pace (about 140 words per minute).
+**Target 2:45, hard limit under 5:00.** Public YouTube video. Five scenes, no Rovo chat needed. Every on-screen label in this script was checked against the code (`bitbucket/src/frontend/scarmap.tsx`, `core/src/frontend/chain-panel.tsx`, `core/src/frontend/admin.tsx`, `core/src/admin/resolver.ts`, seeded `src/ledger/capture.ts`).
 
-This script does not need Rovo chat. The scar is recorded with the **Seed demo scar (OPS-1)** button on the Jira admin page, which runs the same save logic as the Archivist agent.
+**Bonus prizes:** none is claimed in this video (see `DEVPOST_SUBMISSION.md`). Scene 4 names the Rovo agent, MCP and Teamwork Graph modules as *built*, and never claims they were tested live.
 
-## Before you record
+## What is on screen, verbatim
 
-- [ ] **Start with no OPS-1 scar.** A second click on the seed button only says *This scar already exists*, and there is no "delete scar" button. Either record on the **production** environment (its storage starts empty), or record scene 3 first, then the rest.
-- [ ] Both apps installed and **paired** (Bitbucket workspace settings show *Connected*).
-- [ ] Scene 5 only if it works in rehearsal: MCP tools enabled in admin.atlassian.com, and Claude Code connected with `claude mcp add --transport http whyline https://mcp.atlassian.com/forge/bae4bcfa-7d24-4bd7-a3ca-a684b8d294f2`. Make one test call so the OAuth sign-in is done. If Claude edits without calling WhyLine, add "Check WhyLine before editing." to the prompt. If it still fails, cut scene 5; the video stays under 2:30.
-- [ ] Browser zoom 125%, window 1920×1080, bookmarks bar hidden, notifications off.
-- [ ] **Nothing secret on screen:** never click **Show** on the bridge secret (on the admin page, start the recording scrolled down to the seed section), close tabs with `.env` files, hide your email address in the Atlassian profile menu.
-- [ ] Tabs open in this order: Bitbucket `capture.ts` (default viewer), Jira `OPS-1`, Confluence postmortem, Jira admin page (Settings → Apps → WhyLine), terminal with Claude Code.
+| Surface | Exact text |
+|---|---|
+| Bitbucket file | `src/ledger/capture.ts`, line **42**: `await sleep(200);` (line 41 `metrics.increment('capture.retry');`, line 43 `return await processor.capture(req);`) |
+| Viewer dropdown | **WhyLine ScarMap** |
+| Yellow banner | **1 scar in this file: these lines exist because something broke.** then a red `critical` lozenge, `L42`, `OPS-1`, the rule, and a **Why?** button |
+| Rule | *Wait 200 ms before retrying a timed-out capture. Removing it lets the retry land inside the processor de-duplication gap and double-charges cards.* |
+| Why? card | Title **Line 42: Double card captures after processor timeout**; **Rule** box; **Why it exists**: `OPS-1` link and red lozenge **P1 · $40,000 · 3 h down**; **Related work** (PAY links); **Postmortems and decisions**; **Safe to remove when: Idempotency keys on capture requests have shipped.**; **Close** button |
+| Jira `OPS-1` right sidebar | Panel **WhyLine**: red lozenge **scar · critical**, link **src/ledger/capture.ts:42**, the code line, the rule; then headings such as **Incidents**, **Jira issues**, **Confluence**, **People** |
+| Jira admin page (Settings → Apps → WhyLine) | **1. Connect Bitbucket ScarMap** (Bridge URL, masked Bridge secret); **Demo: seed the OPS-1 scar**; button **Seed demo scar (OPS-1)**; **2. Teamwork Graph**: Connector **connected** |
+| Seed result | First click: **Scar saved: why_line/payments-gateway src/ledger/capture.ts:42.** Later clicks: **This scar already exists: why_line/payments-gateway src/ledger/capture.ts:42.** |
+
+Severity shows in the banner and in the Jira panel, not inside the Why? card. The admin page has no "Bitbucket paired" indicator; the proof that the bridge is live is ScarMap itself showing the scar.
+
+## Rules for this video
+
+1. **No black title card.** Frame 1 is the live Bitbucket file. The title is a small corner tag.
+2. **Five scenes**, each held long enough to read. No cut shorter than about 4 seconds.
+3. **Show cause, then effect**: record each click live (dropdown → highlight → Why? → Jira).
+4. **No dense text on screen**: no logs, no YAML, no terminal. Use overlay badges and zooms.
+5. **Bottom 15% stays empty** for captions: no badges or important UI there. Scroll so key UI sits in the upper 85%.
+6. **Voice**: `[pause 0.3s]` marks a beat; **bold** words get stress.
+
+### Overlay badge spec
+
+- Rounded pill, bold sans-serif, **36 px** on a 1080p timeline (32–40 px allowed), white text on `#C9372C` (red, for scar badges) or `#0C66E4` (blue, for product badges), 85% opacity, 24 px padding.
+- Upper third of the frame or next to the element it labels; never in the bottom 15%.
+- Fade in 0.2 s, hold 3–4 s, fade out 0.2 s. At most one badge on screen at a time.
+- Zooms are slow pushes (1.0 s ease-in-out) in the editor, 1.25×–1.35×, centred on the named element.
 
 ## Script
 
-### 1. Hook (0:00 to 0:15)
+### Scene 1 | Hook and problem (0:00 – 0:25)
 
-**Screen:** Bitbucket, `https://bitbucket.org/why_line/payments-gateway/src/main/src/ledger/capture.ts`, default viewer. Zoom on line 42, `await sleep(200);`.
+**Screen:** Bitbucket, default viewer, `https://bitbucket.org/why_line/payments-gateway/src/main/src/ledger/capture.ts`, line 42 visible in the upper half.
+- 0:00 Recording starts on this frame. Corner tag top-left: **WhyLine · Codegeist 2026** (24 px, stays 5 s).
+- 0:01 Slow push to **1.35×** on line 42. Thin red outline around `await sleep(200);`.
+- 0:06 Badge: **Line 42: await sleep(200); → Delete it?**
 
-> "This line looks like a mistake. A hard-coded 200 millisecond sleep. Any developer, or any AI coding agent, would delete it. That deletion would cost forty thousand dollars."
+**VO (about 55 words):**
+> Line forty-two. *await sleep two hundred.* [pause 0.3s]
+> Every engineer has stared at a line like this and thought: *why is this even here?* [pause 0.3s]
+> Delete it in a routine cleanup… [pause 0.4s] and you bring back a **critical** production incident. [pause 0.3s]
+> Git stores *what* changed. Jira stores *what* broke. **WhyLine** puts the ***why*** on the line itself.
 
-### 2. Problem (0:15 to 0:35)
+**Rubric:** Potential impact (a real, everyday risk for software teams).
 
-**Screen:** quick cuts: JSM `OPS-1` (P1, impact list), Confluence *Postmortem: double card captures after processor timeout*, *ADR-007: Capture retry policy*.
+### Scene 2 | ScarMap to Jira, live (0:25 – 1:12)
 
-> "An immediate payment retry once charged thirteen hundred customers twice. Three hours down, forty thousand dollars. The fix was this sleep. The reason lives in a JSM incident, a postmortem and an ADR, and none of it is visible where the code changes. WhyLine gives code a memory of its incidents."
+**Screen and timing:**
+- 0:25 Zoom back to 1.0×. Open the file viewer dropdown and choose **WhyLine ScarMap**. Hold while it loads.
+- 0:30 Line 42 highlights and the yellow banner appears. Push to **1.25×** on the banner. Badge: **Bitbucket ScarMap**.
+- 0:40 Click **Why?**. Push to **1.3×** on **Why it exists** (`OPS-1`, **P1 · $40,000 · 3 h down**). Badge: **CRITICAL SCAR · OPS-1**. Hold 3 s, then slow pan down over **Related work** and **Postmortems and decisions**.
+- 0:52 Click **Close**. Switch to the Jira `OPS-1` tab (already loaded, sidebar open).
+- 0:55 Push to **1.25×** on the right sidebar **WhyLine** panel: **scar · critical**, **src/ledger/capture.ts:42**. Badge: **Full Evidence Chain**. Hold to 1:12.
 
-### 3. Record the scar (0:35 to 1:00)
+**VO (about 95 words):**
+> Built for **software teams** on Atlassian Forge, WhyLine connects Bitbucket, Jira and Confluence around what we call **scars**: hard-won warnings pinned to exact lines of code. [pause 0.3s]
+> Open `capture.ts` in Bitbucket and switch to **WhyLine ScarMap**. [pause 0.3s] Line forty-two lights up, with a **critical** scar in the banner above the code. [pause 0.3s]
+> Click **Why?** [pause 0.3s] One card shows the rule, the incident behind it, **P1, forty thousand dollars, three hours down**, plus the related work and the postmortem. [pause 0.3s]
+> Jump to **OPS-1** in Jira, and the WhyLine sidebar shows the same scar and its linked context, right where your team already works.
 
-**Screen:** Jira admin page, seed section. Repository `why_line/payments-gateway`. Click **Seed demo scar (OPS-1)**. Zoom on *Scar saved: why_line/payments-gateway src/ledger/capture.ts:42*.
+**Rubric:** Design (one record, consistent across two products), Presentation.
 
-> "A resolved incident becomes a scar: the lesson pinned to the exact line. WhyLine reads OPS-1, its postmortem and its linked work, and saves the scar on line 42 with a rule: keep the delay until idempotency keys ship. On sites with Rovo, the WhyLine Archivist agent does the same from a chat."
+### Scene 3 | Real implementation (1:12 – 1:55)
 
-### 4. ScarMap in Bitbucket (1:00 to 1:45)
+**Before recording:** the seed result is only *Scar saved* the first time on an empty install. Either record this scene **first** on a fresh install (then Scenes 2 and 1), or record it as is and show *This scar already exists*, which the VO below covers.
 
-**Screen:** Bitbucket tab, reload, viewer dropdown → **WhyLine ScarMap**. Zoom on the yellow strip, then the highlighted line 42. Click **Why?**. Show the rule, the P1 · $40,000 · 3 h line, the PAY links and the postmortem link. Close. Open `src/ledger/refund.ts` to show *No scars recorded*.
+**Screen and timing:**
+- 1:12 Jira → Settings → Apps → **WhyLine**. Page scrolled so the **Bridge secret** is masked (never click **Show**). Push to **1.25×** on **1. Connect Bitbucket ScarMap** with the Bridge URL. Badge: **2 Forge Apps · Live Bridge**.
+- 1:28 Scroll to **Demo: seed the OPS-1 scar**. Repository field shows `why_line/payments-gateway`. Click **Seed demo scar (OPS-1)**.
+- 1:32 Push to **1.3×** on the result message. Badge: **Manual Fallback (No Rovo Required)**. Hold to 1:55.
 
-> "Now anyone who opens this file in Bitbucket sees it. ScarMap highlights the line. Click Why, and you get the rule, the incident, the cost, the related work and the postmortem, one click away. Scars follow the code: if the line moves, WhyLine finds it by fingerprint, not by line number. Files without scars stay clean."
+**VO (about 90 words):**
+> And this is **not** a mockup. [pause 0.3s]
+> WhyLine runs as **two** Forge apps: a core app for Jira and Confluence, and a Bitbucket app, paired through a **signed, read-only bridge**. ScarMap's banner came straight from core over that bridge. [pause 0.3s]
+> On sites with **Rovo**, the **WhyLine Archivist** agent records scars from a chat. [pause 0.3s] Not every site has Rovo, so this button runs the **same save logic**: it reads OPS-1 and its postmortem and writes the scar to Forge storage. [pause 0.3s] Click it twice, and WhyLine knows the scar already exists.
 
-### 5. AI coding agents ask first, over MCP (1:45 to 2:20, optional)
+**Rubric:** Technical implementation (two apps, bridge, storage, de-duplication).
 
-**Screen:** terminal, Claude Code in a local clone of `payments-gateway`. Type: `Clean up src/ledger/capture.ts: remove the pointless sleep before the retry.` Show the call to `why-is-this-here` or `check-change-risk` on the **whyline** MCP server, the STOP or `block` result, and Claude quoting the rule and asking.
+### Scene 4 | How it fits together (1:55 – 2:30)
 
-> "AI agents edit code fast and with no history. WhyLine is an MCP server, so before Claude Code changes this file, it asks: why is this here? The answer is a P1 scar with its rule. Claude stops and asks for approval instead of shipping the bug again."
+**Screen:** `submission/demo-architecture.html` in a full-screen browser (F11) at 1920×1080. It starts with every box shown. Press **→** (or click) to step:
+- 1:55 Step 1 lights **Jira incident + Confluence postmortem**.
+- 2:03 Step 2 lights **WhyLine Core** (Forge storage, bridge).
+- 2:10 Step 3 lights **Bitbucket ScarMap**. Badge (built into the page): **2 Forge apps · live bridge**.
+- 2:18 Step 4 lights **Also built into WhyLine Core**, with the module names from `core/manifest.yml`: `rovo:agent` WhyLine Archivist, `rovo:mcp` why-is-this-here and check-change-risk, `graph:connector` WhyLine scars. Hold to 2:30.
 
-### 6. Scars in Jira (2:20 to 2:35)
+**VO (about 70 words):**
+> It all comes back to this year's theme: *Build with context. Ship with confidence.* [pause 0.3s]
+> One scar record links the Jira incident, the Confluence postmortem and the exact line in Bitbucket, stored **natively in Forge**, with **no external server**. [pause 0.3s]
+> The same core app also ships a **Rovo agent**, an **MCP server** so coding agents can ask *why is this here* before they edit, and a **Teamwork Graph connector**.
 
-**Screen:** Jira `OPS-1`, right sidebar **WhyLine** panel with the scar and the context chain.
+**Rubric:** Innovation (scars anchored to lines, not tickets), Technical implementation.
 
-> "In Jira, every incident shows its scars and its full context chain: linked work, pages and people."
+### Scene 5 | Close (2:30 – 2:45)
 
-### 7. How it is built, and close (2:35 to 2:50)
+**Screen:** split screen in the editor, left ScarMap with line 42 highlighted, right the Jira `OPS-1` WhyLine panel. Centre card (upper 85% only):
+- **WhyLine**: Put the "why" back on the line.
+- Install links for Jira + Confluence and Bitbucket in the description
+- **github.com/qinchanpang-afk/whyLine**
 
-**Screen:** the README architecture diagram on GitHub, then back to the ScarMap card. Title card: **WhyLine: build with context, ship with confidence.**
+**VO (about 32 words):**
+> Two Forge apps. **Zero guesswork** on fragile code. [pause 0.3s]
+> Try **WhyLine** with the installation links below, explore the code on GitHub, and ship with context. [pause 0.2s] **Thanks for watching.**
 
-> "WhyLine runs entirely on Forge: storage, an MCP server, a Rovo agent and a Teamwork Graph connector on the Jira site, and a second app for Bitbucket joined by a signed, read-only bridge. No external servers. Every team has lines like this one. WhyLine makes sure the next person, or the next agent, knows why."
+**Rubric:** Presentation (clear call to action).
 
-## Recording and upload checklist
+## Recording and editing checklist
 
-- [ ] Record in 1080p with a clear microphone. Record each scene separately; it is easier to retake.
-- [ ] Final cut is **under 5:00** (target 2:30 to 3:00). Check the length in the editor.
-- [ ] Captions: upload the narration as an `.srt`, or review YouTube's auto-captions.
-- [ ] No copyrighted music, footage or images.
-- [ ] Scrub every frame for secrets: API tokens, bridge secret, email addresses, `.env` contents.
-- [ ] YouTube: visibility **Public**, title `WhyLine: incident memory for code (Atlassian Codegeist 2026)`, description with the pitch, the GitHub link and the chapters below, "Made for kids: No".
-- [ ] Paste the YouTube URL into Devpost, then open it in a private window to confirm it plays without signing in.
+**Before recording**
+- [ ] Browser zoom **125%**, window 1920×1080 (or 1280×720), bookmarks bar hidden (**Ctrl+Shift+B**), extensions hidden, notifications off, popups closed.
+- [ ] Pre-open three tabs: Bitbucket `capture.ts` (default viewer), Jira `OPS-1` (WhyLine sidebar open), Jira admin page (secret masked). Open `demo-architecture.html` in a separate full-screen window.
+- [ ] Nothing secret on screen: never click **Show** on the bridge secret, no `.env` files, no email address in profile menus.
+- [ ] Rehearse each scene once; keep important UI out of the bottom 15% of the frame.
+
+**Editing**
+- [ ] Bottom **15% safe zone** reserved for captions, with a semi-transparent dark backing.
+- [ ] Badges and zooms as specified above; no cut shorter than about 4 seconds.
+- [ ] Audio: pure voiceover, or a royalty-free YouTube Audio Library bed kept below **−24 dB**. No copyrighted music.
+- [ ] Human voiceover preferred. If you use TTS, keep the `[pause]` beats by hand and stress the bold words.
+- [ ] Captions from the VO text above (`.srt`), checked against the final audio.
+
+**Upload**
+- [ ] Export at 1080p or higher, check the length is **under 5:00**.
+- [ ] YouTube visibility **Public** (not Unlisted). Title: `WhyLine: incident memory for code (Atlassian Codegeist 2026)`. Description: the pitch, both installation links, the GitHub link and the chapters below. "Made for kids: No".
+- [ ] Open the URL in an incognito window to confirm it plays signed out, then send the URL to fill in `DEVPOST_SUBMISSION.md`.
 
 ### YouTube chapters
 
-Drop the MCP line and shift the later times if you cut scene 5.
-
 ```
 0:00 The line that looks like a mistake
-0:15 Why context gets lost
-0:35 Recording a scar
-1:00 ScarMap in Bitbucket
-1:45 Coding agents ask first (MCP)
-2:20 Scars in Jira
-2:35 How it is built on Forge
+0:25 ScarMap in Bitbucket, then Jira
+1:12 Two Forge apps and the seed fallback
+1:55 How it fits together
+2:30 Try it
 ```

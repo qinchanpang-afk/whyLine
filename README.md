@@ -29,6 +29,28 @@ WhyLine puts that context where the change happens.
 | **Jira admin page: demo seed fallback** | For sites without Rovo chat: **Seed demo scar (OPS-1)** saves the same scar through the same code path as the Archivist. Jira admins only; a second click reports that the scar already exists. |
 | **Incident resolved** | When an incident is resolved and has no scar yet, WhyLine comments once asking the team to archive it. |
 
+## Try it
+
+Production installation links (Forge sharing):
+
+- **WhyLine** for Jira and Confluence: [install](https://developer.atlassian.com/console/install/bae4bcfa-7d24-4bd7-a3ca-a684b8d294f2?signature=AYABeLPZOs8ZJL%2BWURwupiLGV0MAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBm9WTDyAQsO%2FlRzG0kQQR8wAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDL8z6TqGlSYvlGIqAQIBEIA7DShhYZ5LE7jxGnVhZ7FJS1dnl4GORH2oLwxdpdtFJlx7BXC8hfZxUCnW3UtKa6nQeWTauqAlNaTEdysAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEaTdBlpMEYSxn6J3wouk5FAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMuyKU%2FvfPIXIopsYmAgEQgDu2qsHUdDjx5BO2GpSXzQDmwXL4GF2Z7iA1tWjhCeTbMpi2BNJBn4lbUwdDvde2QjbANq8yddZ6iP%2F3jwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAYg5kBnmDV7NmZHljWR9NuMAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwG8lRItYhQeP%2BA55sCARCAO7BLO7X2R9uH85fVcujMeOK6cf%2B9Q49BTFOVi62xhUUj5GbCn8pJj%2FpIRfDoIpb40SV5nlXw2zBKHCxJAgAAAAAMAAAQAAAAAAAAAAAAAAAAAMtyswZgiSzBR%2Ffi4cgCx7f%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKSOvNTof0fvkYS1WBRLXuCV46vvtzc80P07MKBYx%2B%2F9ipJzTIRqHvptk51hvwvYuudtyLUNJZhaftdNpdH3e3OVU0%3D&product=jira&product=confluence)
+- **WhyLine for Bitbucket** (ScarMap): [install](https://developer.atlassian.com/console/install/7d450a47-ab89-436a-b5b0-541cb9632605?signature=AYABePGiHn6f56Q87S2mUqQvyDUAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBCiWV%2BxYaMJq%2BfDsKSBAGbAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJwMzeG8ssUc7uxwaQIBEIA7HS7p3Dfc%2FFYi%2F5AxerHnEmTJD15h0YxhyeheF4iLZL0FUMVeTqSQdLFeIjRot%2BKvqw0RrQM4wtuw75kAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHOklCKaj%2FfnqhnnYDHUihDAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM1ReVfS3BGymHtzpSAgEQgDuuCebp2gSsZkJQjoETuqcaiAsR9CUwDgg1dJy1Uht8wECfuu%2BXlf%2BTQnglClnRVrgMPJfrVYgLGLU4QQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAc9gEOj7vLBQmdZR9YXnSQcAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzv4rbFxROkNjLNjV0CARCAO0NRHaWBB%2FsCRL70dWe0FOXkRCBVykmzB7w6li%2FRAlG8JG6NpqpM%2BqnsH9KVNAYSN%2B4XsnoA%2BatyUX1xAgAAAAAMAAAQAAAAAAAAAAAAAAAAALSICiisCI%2FPxd%2Fv%2FX30OBj%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLDxggfU4uR%2BuvNWBIaPB5ygKZem6BK5qtu8eyd%2FXD%2F0Hyvs0YfBYFr0WOiIiXoRMOksevQKw5rWloMrxLGeJLNi1U%3D&product=bitbucket)
+
+Step-by-step testing, demo data and troubleshooting: [submission/JUDGE_GUIDE.md](submission/JUDGE_GUIDE.md).
+
+### Live verification status
+
+| Feature | Status |
+|---|---|
+| Bitbucket ScarMap (highlight, scar strip, **Why?** card) | Verified live |
+| Jira WhyLine sidebar on `OPS-1` (scar and context chain) | Verified live |
+| **Seed demo scar (OPS-1)** on the Jira admin page | Verified live |
+| Bitbucket ↔ core bridge pairing | Verified live |
+| Teamwork Graph connector connection | Verified live (admin page shows *connected*) |
+| Rovo Archivist agent | Built; not tested live (our site has no Rovo chat) |
+| MCP tools for coding agents | Built; not tested live |
+| Incident-resolved comment | Built; not tested live (needs the OPS permission in Known limitations) |
+
 ## Architecture
 
 ```mermaid
@@ -138,7 +160,7 @@ After a manifest change that adds scopes, rerun the install commands with `--upg
 ### 5. Connect a coding agent over MCP
 
 1. admin.atlassian.com → Apps → your site → Connected apps → WhyLine: enable the MCP tools.
-2. Claude Code: `claude mcp add --transport http whyline https://mcp.atlassian.com/forge/<core-app-uuid>` (the UUID at the end of `app.id` in `core/manifest.yml`), then sign in when prompted.
+2. Claude Code: `claude mcp add --transport http whyline https://mcp.atlassian.com/forge/bae4bcfa-7d24-4bd7-a3ca-a684b8d294f2`, then sign in when prompted.
 3. Ask: *"Before you edit it, why is line 42 of src/ledger/capture.ts in why_line/payments-gateway here?"*
 
 ### 6. Teamwork Graph

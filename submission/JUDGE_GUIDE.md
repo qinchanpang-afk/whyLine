@@ -43,7 +43,7 @@ Requirements: Jira Service Management (for an incident work type), Confluence, a
 
 **E. Coding agent over MCP (needs a site admin).**
 1. admin.atlassian.com → Apps → your site → Connected apps → **WhyLine** → enable the MCP tools.
-2. In an MCP client, add `https://mcp.atlassian.com/forge/<core app id>` (OAuth sign-in). For Claude Code:
+2. In an MCP client, add `https://mcp.atlassian.com/forge/bae4bcfa-7d24-4bd7-a3ca-a684b8d294f2` (OAuth sign-in). For Claude Code:
    `claude mcp add --transport http whyline https://mcp.atlassian.com/forge/bae4bcfa-7d24-4bd7-a3ca-a684b8d294f2`
 3. Ask *"Before you edit it, why is line 42 of src/ledger/capture.ts in why_line/payments-gateway here?"* (use your workspace name). The `why-is-this-here` tool returns the scar with a STOP verdict.
 4. Ask the agent to delete that line and check the diff with `check-change-risk`: it returns `block`.

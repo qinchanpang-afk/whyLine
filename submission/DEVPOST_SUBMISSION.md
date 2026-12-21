@@ -99,12 +99,14 @@ Everything runs on **Forge**, with no external servers.
 
 ## Bonus prize eligibility (be honest)
 
-Fill in the **Verified** column only after testing on the deployed app. Claim a prize only if every box in its row is ticked.
+Fill in the **Verified** column only after testing on the deployed app. Claim a prize only if every box in its row is ticked **and** the video shows the feature working.
+
+**Current status (Dec 21):** all three modules below exist in `core/manifest.yml` and the source, but none has a complete live test yet. As it stands, do not claim any bonus prize. The closest is Teamwork Graph: the connector shows *connected*, but the scar has not been seen as a graph document yet.
 
 | Prize | Built | What a judge can check | Verified |
 |---|---|---|---|
 | **Best Agents (Rovo)** | Yes: `rovo:agent` WhyLine Archivist with the `get-incident-brief` and `save-scar` actions | Rovo chat → WhyLine Archivist → `Archive OPS-1` saves a scar that appears in ScarMap. **Not yet tested: our site has no Rovo chat.** Claim only after it works on a Rovo-enabled site. | ☐ |
-| **Best App with Atlassian MCP** | Yes: `rovo:mcp` with `why-is-this-here`, `check-change-risk`, `get-incident-brief` | Claude Code connected to `mcp.atlassian.com/forge/<app id>` gets `block` for a diff that removes line 42 | ☐ |
+| **Best App with Atlassian MCP** | Yes: `rovo:mcp` with `why-is-this-here`, `check-change-risk`, `get-incident-brief` | Claude Code connected to `mcp.atlassian.com/forge/bae4bcfa-7d24-4bd7-a3ca-a684b8d294f2` gets `block` for a diff that removes line 42 | ☐ |
 | **Best Apps with Teamwork Graph Integration** | Partly: a `graph:connector` writes scars as `atlassian:document` associated with incident keys. Graph reads via persisted query are optional and per site. | Admin connects *WhyLine scars*; a newly archived scar is pushed (admin page shows *connected*, sync state `synced`) | ☐ |
 | **Best Marketplace Published App** | **No.** Not listed. The apps use Forge sharing links, which a Marketplace listing would disable. | (not claimed) | n/a |
 

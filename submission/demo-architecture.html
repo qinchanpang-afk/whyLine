@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WhyLine architecture (demo Scene 4)</title>
+<!-- Open full screen (F11). Click or press →/Space to step through 1-4, ← to go back, 0 or R to show all. -->
+<style>
+  :root {
+    --bg: #0B1220; --card: #16213A; --line: #2C3B5E; --text: #F4F6FB; --muted: #B7C2DA;
+    --blue: #4C9AFF; --red: #FF5C4D; --yellow: #F5CD47; --green: #4BCE97;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--bg); overflow: hidden; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--text); }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; }
+  /* Bottom 15% (y >= 918) is the caption safe zone: nothing is placed there. */
+  h1 { position: absolute; top: 64px; left: 0; width: 100%; text-align: center; font-size: 56px; font-weight: 700; letter-spacing: -0.5px; }
+  h1 em { font-style: normal; color: var(--yellow); }
+  .box {
+    position: absolute; background: var(--card); border: 3px solid var(--line); border-radius: 28px; padding: 36px 40px;
+    transition: opacity .45s ease, border-color .45s ease, box-shadow .45s ease, transform .45s ease;
+  }
+  .box h2 { font-size: 42px; font-weight: 700; margin-bottom: 8px; }
+  .box .sub { font-size: 28px; color: var(--muted); margin-bottom: 24px; }
+  .box ul { list-style: none; padding: 0; display: grid; gap: 16px; }
+  .box li { font-size: 30px; line-height: 1.25; padding-left: 30px; position: relative; }
+  .box li::before { content: ""; position: absolute; left: 0; top: 13px; width: 12px; height: 12px; border-radius: 50%; background: var(--blue); }
+  .code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 30px; background: #3A2E0A; border-left: 8px solid var(--yellow); border-radius: 10px; padding: 14px 18px; margin: 4px 0 18px; }
+  .code b { color: var(--muted); font-weight: 400; margin-right: 18px; }
+  .pill { display: inline-block; font-size: 28px; font-weight: 700; padding: 6px 18px; border-radius: 999px; }
+  .pill.red { background: var(--red); color: #1B0A08; }
+  .chips { display: flex; gap: 20px; flex-wrap: wrap; }
+  .chip { font-size: 28px; background: #0F1A30; border: 2px solid var(--line); border-radius: 16px; padding: 14px 20px; }
+  .chip code { font-family: Consolas, "Cascadia Mono", monospace; color: var(--green); font-weight: 700; margin-right: 10px; }
+  #a { left: 80px;   top: 200px; width: 520px; height: 420px; }
+  #b { left: 700px;  top: 200px; width: 520px; height: 420px; }
+  #c { left: 1320px; top: 200px; width: 520px; height: 420px; }
+  #d { left: 80px;   top: 690px; width: 1760px; height: 200px; padding: 28px 40px; }
+  #d h2 { font-size: 34px; margin-bottom: 18px; }
+  svg { position: absolute; inset: 0; pointer-events: none; }
+  .arrow { stroke: var(--blue); stroke-width: 8; fill: none; stroke-linecap: round; transition: opacity .45s ease; }
+  .arrow.dash { stroke-dasharray: 14 14; }
+  .on .arrow.flow { stroke-dasharray: 20 16; animation: flow 1s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -36; } }
+  .tag { position: absolute; font-size: 28px; font-weight: 700; color: var(--bg); background: var(--blue); padding: 6px 16px; border-radius: 999px; transition: opacity .45s ease; white-space: nowrap; }
+  #tag-bridge { left: 1140px; top: 640px; background: var(--yellow); }
+  /* Stepping: the active step is bright and lifted, everything else dims. */
+  #stage[data-step]:not([data-step="0"]) .step { opacity: .22; }
+  #stage[data-step]:not([data-step="0"]) .step.on { opacity: 1; }
+  .box.on { border-color: var(--yellow); box-shadow: 0 0 0 6px rgba(245,205,71,.18), 0 20px 60px rgba(0,0,0,.5); transform: translateY(-6px); }
+</style>
+</head>
+<body>
+<div id="stage" data-step="0">
+  <h1>One scar record. <em>Every surface.</em></h1>
+
+  <div class="box step" id="a" data-steps="1">
+    <h2>Jira + Confluence</h2>
+    <div class="sub">Where the reason is written</div>
+    <ul>
+      <li>JSM incident <b>OPS-1</b></li>
+      <li><span class="pill red">P1 · $40,000 · 3 h down</span></li>
+      <li>Postmortem + ADR-007</li>
+      <li>Linked PAY work items</li>
+    </ul>
+  </div>
+
+  <div class="box step" id="b" data-steps="2 4">
+    <h2>WhyLine Core</h2>
+    <div class="sub">Forge app on Jira + Confluence</div>
+    <ul>
+      <li>Scar record in <b>Forge storage</b></li>
+      <li>Fingerprint of the code line</li>
+      <li>Jira sidebar on OPS-1</li>
+      <li>Signed, read-only bridge</li>
+    </ul>
+  </div>
+
+  <div class="box step" id="c" data-steps="3">
+    <h2>Bitbucket ScarMap</h2>
+    <div class="sub">Forge app on the workspace</div>
+    <div class="code"><b>42</b>await sleep(200);</div>
+    <ul>
+      <li><span class="pill red">critical</span> scar banner</li>
+      <li><b>Why?</b> → rule, incident, cost</li>
+    </ul>
+  </div>
+
+  <div class="box step" id="d" data-steps="4">
+    <h2>Also built into WhyLine Core</h2>
+    <div class="chips">
+      <div class="chip"><code>rovo:agent</code>WhyLine Archivist</div>
+      <div class="chip"><code>rovo:mcp</code>why-is-this-here · check-change-risk</div>
+      <div class="chip"><code>graph:connector</code>WhyLine scars</div>
+    </div>
+  </div>
+
+  <svg viewBox="0 0 1920 1080" aria-hidden="true">
+    <defs>
+      <marker id="head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#4C9AFF"/>
+      </marker>
+    </defs>
+    <g class="step" data-steps="2"><path class="arrow flow" d="M606,410 L690,410" marker-end="url(#head)"/></g>
+    <g class="step" data-steps="3"><path class="arrow flow" d="M1226,410 L1310,410" marker-end="url(#head)"/></g>
+    <g class="step" data-steps="4"><path class="arrow dash" d="M960,624 L960,684"/></g>
+  </svg>
+  <div class="tag step" id="tag-bridge" data-steps="3">2 Forge apps · live bridge</div>
+</div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const LAST = 4;
+  let step = 0;
+  function show(n) {
+    step = (n + LAST + 1) % (LAST + 1);
+    stage.dataset.step = step;
+    document.querySelectorAll('.step').forEach((el) => {
+      el.classList.toggle('on', step > 0 && el.dataset.steps.split(' ').includes(String(step)));
+    });
+  }
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  addEventListener('resize', fit);
+  addEventListener('click', () => show(step + 1));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); show(step + 1); }
+    else if (e.key === 'ArrowLeft') show(step - 1);
+    else if (e.key === '0' || e.key.toLowerCase() === 'r') show(0);
+  });
+  fit();
+  show(0);
+</script>
+</body>
+</html>
