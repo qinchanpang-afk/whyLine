@@ -5,6 +5,7 @@ import { fingerprint, relocate } from '../src/scars/fingerprint';
 import { MemoryScarRepository } from '../src/scars/repository';
 import { ScarService } from '../src/scars/service';
 import { stableScarId } from '../src/scars/ulid';
+import { resyncScars } from '../src/graph/resync';
 import { ScarValidationError } from '../src/scars/validate';
 
 const timeline = buildTimeline({ key: (id: string) => (id.startsWith('ops') ? 'OPS-1' : 'PAY-1') });
@@ -94,6 +95,28 @@ describe('ScarService', () => {
     await expect(s.create(createInput({ startLine: 999, endLine: 999 }))).rejects.toThrow(/empty/);
     await expect(s.create(createInput({ commit: 'not-a-sha' }))).rejects.toBeInstanceOf(ScarValidationError);
     await expect(s.create(createInput({ injury: { incidentKey: 'ops-1' } }))).rejects.toBeInstanceOf(ScarValidationError);
+  });
+});
+
+describe('retire and resync', () => {
+  it('retire keeps the record, marks it retired and is repeatable', async () => {
+    const s = service();
+    const made = await s.create(createInput());
+    expect((await s.retire(made.id))?.status).toBe('retired');
+    expect((await s.retire(made.id))?.status).toBe('retired');
+    expect(await s.retire('scar_missing')).toBeUndefined();
+    expect(await s.findForLines({ workspace: REPO.workspace, slug: REPO.slug }, SCAR_FILE, 1, 9999)).toHaveLength(0);
+  });
+  it('resync pushes pending active scars only and reports what is left', async () => {
+    const s = service();
+    const a = await s.create(createInput());
+    const retired = await s.create(createInput({ startLine: 1, endLine: 1, fileContent: atHotfix }));
+    await s.retire(retired.id);
+    const failing = async () => ({ ...a.graph, syncState: 'failed' as const });
+    expect(await resyncScars(s, failing)).toEqual({ synced: 0, remaining: 1 });
+    const ok = async () => ({ ...a.graph, syncState: 'synced' as const });
+    expect(await resyncScars(s, ok)).toEqual({ synced: 1, remaining: 0 });
+    expect(await s.listUnsynced()).toEqual([retired].map((r) => expect.objectContaining({ id: r.id })));
   });
 });
 

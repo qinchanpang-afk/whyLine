@@ -4,4 +4,4 @@ export { handler as adminPage } from './admin/resolver';
 export { bridge } from './bridge/webtrigger';
 export { incidentResolved } from './archivist/trigger';
 export { onConnectionChange } from './graph/writer';
-export { getIncidentBrief, saveScar, whyIsThisHere, checkChangeRisk } from './rovo/actions';
+export { getIncidentBrief, saveScar, retireScar, whyIsThisHere, checkChangeRisk } from './rovo/actions';

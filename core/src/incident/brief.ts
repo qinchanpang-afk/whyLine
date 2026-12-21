@@ -9,6 +9,8 @@ export interface IncidentBrief {
   status: string;
   resolved: boolean;
   isIncident: boolean;
+  /** accountIds of the assignee and reporter. */
+  participants: string[];
   injury: Injury;
   rootCause?: string;
   resolution?: string;
@@ -104,6 +106,7 @@ export async function buildBrief(jira: JiraPort, confluence: ConfluencePort | un
     status: issue.status,
     resolved: issue.statusCategory === 'done',
     isIncident: isIncidentType(issue.issueType),
+    participants: [issue.assignee?.accountId, issue.reporter?.accountId].filter((a): a is string => Boolean(a)),
     injury: {
       incidentKey: issue.key,
       ...parseImpact(text, issue.summary, issue.priority),

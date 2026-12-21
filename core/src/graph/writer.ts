@@ -61,3 +61,15 @@ export async function pushScar(s: ScarRecord): Promise<ScarRecord['graph']> {
     return { ...s.graph, syncState: 'failed', connectionId, lastError: String((e as Error).message).slice(0, 500) };
   }
 }
+
+/** Remove a retired scar from the graph. Never throws; returns an error text or undefined. */
+export async function removeScar(s: ScarRecord): Promise<string | undefined> {
+  const connectionId = await graphConnectionId();
+  if (!connectionId) return undefined;
+  try {
+    const res = await graph.deleteObjectsByExternalId({ connectionId, objectType: 'atlassian:document', externalIds: [s.id] });
+    return res.success ? undefined : String(res.error ?? 'delete failed').slice(0, 300);
+  } catch (e) {
+    return String((e as Error).message).slice(0, 300);
+  }
+}

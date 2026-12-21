@@ -180,7 +180,8 @@ cd ..\seed;   npm test
 
 - **ScarMap detail is a click, not a hover.** UI Kit's code block cannot attach a popup to a single line, so scars are listed above the code and open a card.
 - **The Archivist anchors on line text.** Core cannot read Bitbucket, so the agent records the line text (and line number if known); ScarMap and the MCP tools find it in the real file by fingerprint and report when it moved.
-- **Scars saved before the graph connector is connected stay `pending`.** There is no background resync yet.
+- **Scars saved before the graph connector is connected stay `pending`.** A Jira admin pushes them with **Resync** on the admin page. There is no background resync.
+- **Who can record or retire a scar.** Only the assignee or reporter of the incident, or a Jira admin, can save one. Only a Jira admin can retire one: admin page → Manage scars, or the Archivist's `retire-scar` action. A retired scar stops showing and blocking, and is removed from the Teamwork Graph. Saving the same scar again brings it back.
 - **`rovo:mcp` and the Teamwork Graph APIs are Preview** on Forge. A site admin must enable the MCP tools and connect the connector.
 - **Teamwork Graph reads** depend on a persisted Cypher query that must be registered per site; without it the Jira panel says so and uses Jira REST only.
 - The incident-resolved trigger can take up to 3 minutes to fire. Forge sends no events for issues the app cannot browse: in a JSM project, give the `atlassian-addons-project-access` role **Browse projects** and **Add comments**.

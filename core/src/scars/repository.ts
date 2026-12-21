@@ -6,7 +6,11 @@ export interface ScarRepository {
   get(id: string): Promise<ScarRecord | undefined>;
   listByFile(fileKey: string): Promise<ScarRecord[]>;
   listByIncident(incidentKey: string): Promise<ScarRecord[]>;
+  /** Scars whose last graph push did not succeed (pending, failed or rejected). */
+  listUnsynced(): Promise<ScarRecord[]>;
 }
+
+export const UNSYNCED = ['pending', 'failed', 'rejected'] as const;
 
 export function toEntity(record: ScarRecord, fileKey: string): ScarEntity {
   return {
@@ -38,5 +42,8 @@ export class MemoryScarRepository implements ScarRepository {
   }
   async listByIncident(incidentKey: string) {
     return [...this.rows.values()].filter((r) => r.incidentKey === incidentKey).map((r) => r.record);
+  }
+  async listUnsynced() {
+    return [...this.rows.values()].filter((r) => (UNSYNCED as readonly string[]).includes(r.syncState)).map((r) => r.record);
   }
 }

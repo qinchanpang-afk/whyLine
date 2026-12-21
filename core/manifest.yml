@@ -170,6 +170,19 @@ modules:
           type: string
           required: false
           description: When it becomes safe to remove this code, for example "after idempotency keys ship (PAY-23)".
+    - key: retire-scar
+      name: Retire scar
+      function: retire-scar-fn
+      actionVerb: UPDATE
+      description: >
+        Retire a scar so it stops showing and blocking. Jira administrators only. Use the scar id
+        returned by why-is-this-here or get-incident-brief.
+      inputs:
+        scarId:
+          title: Scar id
+          type: string
+          required: true
+          description: The scar id, for example scar_01K9...
     - key: why-is-this-here
       name: Why is this here
       function: why-is-this-here-fn
@@ -242,6 +255,7 @@ modules:
         5. Report the saved scar and tell the user to open the file in Bitbucket with WhyLine ScarMap.
 
         If the brief lists existingScars, show them first and ask whether another is needed.
+        Only when a Jira administrator asks to retire a scar, call retire-scar with its id.
         When asked about code ("why is line 42 of capture.ts here?"), call why-is-this-here.
         Be brief and concrete. Quote amounts, durations and keys exactly as the tools return them.
       conversationStarters:
@@ -251,6 +265,7 @@ modules:
       actions:
         - get-incident-brief
         - save-scar
+        - retire-scar
         - why-is-this-here
 
   rovo:mcp:
@@ -288,6 +303,8 @@ modules:
       handler: index.getIncidentBrief
     - key: save-scar-fn
       handler: index.saveScar
+    - key: retire-scar-fn
+      handler: index.retireScar
     - key: why-is-this-here-fn
       handler: index.whyIsThisHere
     - key: check-change-risk-fn

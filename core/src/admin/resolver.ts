@@ -5,7 +5,11 @@ import { webTrigger } from '@forge/api';
 import { ForgeJira } from '../chain/forge-jira';
 import { graphConnectionId } from '../graph/writer';
 import { getBridgeSecret, rotateBridgeSecret } from '../bridge/secret';
-import { saveScar } from '../rovo/actions';
+import { resyncScars } from '../graph/resync';
+import { pushScar } from '../graph/writer';
+import { retireScar, saveScar } from '../rovo/actions';
+import { scarView } from '../scars/view';
+import { scarService } from '../wiring';
 
 const resolver = new Resolver();
 
@@ -22,6 +26,22 @@ async function settings(rotate: boolean) {
 
 resolver.define('getSettings', () => settings(false));
 resolver.define('rotateSecret', () => settings(true));
+
+const NOT_ADMIN = { error: 'Only Jira administrators can do this.' };
+
+resolver.define('listScars', async ({ payload }) => {
+  if (!(await new ForgeJira().isAdmin())) return NOT_ADMIN;
+  const key = String(payload?.incidentKey ?? '').trim().toUpperCase();
+  if (!/^[A-Z][A-Z0-9_]+-\d+$/.test(key)) return { error: 'Enter an incident key like OPS-1.' };
+  return { scars: (await scarService().listForIncident(key)).map((s) => scarView(s)) };
+});
+
+resolver.define('retireScar', ({ payload }) => retireScar({ scarId: payload?.scarId }));
+
+resolver.define('resyncGraph', async () => {
+  if (!(await new ForgeJira().isAdmin())) return NOT_ADMIN;
+  return resyncScars(scarService(), pushScar);
+});
 
 // Demo fallback for sites without Rovo chat: same path as the Archivist's save-scar action.
 resolver.define('seedDemoScar', async ({ payload, context }) => {

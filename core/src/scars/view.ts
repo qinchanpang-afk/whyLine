@@ -6,6 +6,7 @@ export function scarView(s: ScarRecord, hit?: Omit<ScarHit, 'scar'>) {
   const a = s.anchor;
   return {
     id: s.id,
+    status: s.status,
     title: s.title,
     rule: s.rule,
     severity: s.severity,

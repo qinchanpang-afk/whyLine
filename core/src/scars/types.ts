@@ -1,4 +1,4 @@
-// Mirrors scar-record.schema.json (schema is the contract; keep both in sync).
+// Shape of a stored scar. Checked on write by validate.ts.
 
 export type ScarStatus = 'draft' | 'active' | 'retired';
 export type Severity = 'critical' | 'high' | 'medium' | 'low';
@@ -59,9 +59,7 @@ export interface ScarRecord {
   injury: Injury;
   evidence?: Evidence[];
   owners: Owner[];
-  approvalPolicy?: { approverAccountIds?: string[]; teamAri?: string; minApprovals?: number };
-  interview?: { answeredBy?: string; capturedAt?: string; answers?: Array<{ q: string; a: string }> };
-  stats?: { consultations?: number; blockedChanges?: number; lastConsultedAt?: string };
+  approvalPolicy?: { approverAccountIds?: string[]; teamAri?: string };
   graph: {
     syncState: SyncState;
     updateSequenceNumber: number;

@@ -25,7 +25,6 @@ export interface CreateScarInput {
   injury: Injury;
   owners: Owner[];
   evidence?: Evidence[];
-  interview?: ScarRecord['interview'];
   createdBy: string;
 }
 
@@ -67,9 +66,7 @@ export class ScarService {
       injury: input.injury,
       evidence: input.evidence ?? [],
       owners: input.owners,
-      approvalPolicy: { approverAccountIds: input.owners.filter((o) => o.role === 'approver').map((o) => o.accountId), minApprovals: 1 },
-      ...(input.interview ? { interview: input.interview } : {}),
-      stats: { consultations: 0, blockedChanges: 0 },
+      approvalPolicy: { approverAccountIds: input.owners.filter((o) => o.role === 'approver').map((o) => o.accountId) },
       graph: { syncState: 'pending', updateSequenceNumber: now.getTime() },
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
@@ -133,6 +130,17 @@ export class ScarService {
       }
     }
     return hits;
+  }
+
+  listUnsynced() {
+    return this.repo.listUnsynced();
+  }
+
+  /** Stops a scar from blocking or showing anywhere. The record stays, so the same scar can be saved again. */
+  async retire(id: string): Promise<ScarRecord | undefined> {
+    const scar = await this.repo.get(id);
+    if (!scar || scar.status === 'retired') return scar;
+    return this.update({ ...scar, status: 'retired' });
   }
 
   /** Store a changed record (e.g. graph sync state) under its existing file key. */

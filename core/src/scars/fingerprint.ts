@@ -54,10 +54,12 @@ export function relocate(
   const idx: number[] = [];
   lines.forEach((l, i) => { if (normalizeLine(l)) idx.push(i); });
 
+  const first = meaningful(splitLines(anchor.snippet))[0];
   let best: Relocation | null = null;
   for (let i = 0; i + k <= idx.length; i++) {
     const start = idx[i];
     const end = idx[i + k - 1];
+    if (normalizeLine(lines[start]) !== first) continue; // hashing every window is wasted work
     if (fingerprint(lines.slice(start, end + 1)) !== anchor.fingerprint) continue;
     const candidate = { match: 'relocated' as const, startLine: start + 1, endLine: end + 1 };
     if (!best || Math.abs(candidate.startLine - anchor.startLine) < Math.abs(best.startLine - anchor.startLine)) {

@@ -3,7 +3,7 @@
 import { ForgeJira } from '../chain/forge-jira';
 import { briefEvidence, buildBrief } from '../incident/brief';
 import { ForgeConfluence } from '../incident/forge-confluence';
-import { pushScar } from '../graph/writer';
+import { pushScar, removeScar } from '../graph/writer';
 import { fingerprint, splitLines } from '../scars/fingerprint';
 import { stableScarId } from '../scars/ulid';
 import { fileKeyOf, type Severity } from '../scars/types';
@@ -87,6 +87,11 @@ export const saveScar = action(async (p) => {
   if (!b) return { error: `${key} does not exist or you cannot see it.` };
   if (!b.isIncident) return { error: `${key} is not an incident. Scars record what an incident taught; link the work item to its incident instead.` };
 
+  // Scars steer people and agents: only the people on the incident, or a Jira admin, may add one.
+  if (!b.participants.includes(accountId) && !(await new ForgeJira().isAdmin())) {
+    return { error: `Only the assignee or reporter of ${key}, or a Jira administrator, can record a scar for it.` };
+  }
+
   const scars = scarService();
   const fp = fingerprint(lines);
   const dup = (await scars.listForIncident(key)).find((s) =>
@@ -148,4 +153,13 @@ export const checkChangeRisk = action(async (p) => {
     requiredApprovers: [...new Set(hits.flatMap((h) => h.scar.approvalPolicy?.approverAccountIds ?? []))],
     instruction: risk === 'ok' ? 'No scars touched.' : 'Do not apply this change yet. Quote each scar rule and incident to the user and ask a listed approver.',
   };
+});
+
+export const retireScar = action(async (p) => {
+  if (!(await new ForgeJira().isAdmin())) return { error: 'Only Jira administrators can retire a scar.' };
+  const id = str(p, 'scarId', 64).trim();
+  const scar = await scarService().retire(id);
+  if (!scar) return { error: `No scar with id ${id}.` };
+  const graphError = await removeScar(scar);
+  return { status: 'retired', scar: scarView(scar), ...(graphError ? { graphError } : {}) };
 });

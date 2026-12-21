@@ -19,6 +19,6 @@ export function contextChain() {
     graph: neighborsQueryKey
       ? { reader: new GraphReader((q, v) => api.asUser().requestTeamworkGraph(q, v)), neighborsQueryKey }
       : undefined,
-    scarsForIncident: (key) => scars.listForIncident(key),
+    scarsForIncident: async (key) => (await scars.listForIncident(key)).filter((s) => s.status === 'active'),
   });
 }

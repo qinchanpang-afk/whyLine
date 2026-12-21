@@ -1,6 +1,6 @@
 import { kvs } from '@forge/kvs';
 import type { ScarEntity, ScarRecord } from './types';
-import { toEntity, type ScarRepository } from './repository';
+import { toEntity, UNSYNCED, type ScarRepository } from './repository';
 
 const MAX_PAGES = 20; // 20 x 100 rows; a single file never has that many scars
 
@@ -22,6 +22,10 @@ export class KvsScarRepository implements ScarRepository {
 
   listByIncident(incidentKey: string) {
     return this.collect('by-incident', [incidentKey]);
+  }
+
+  async listUnsynced() {
+    return (await Promise.all(UNSYNCED.map((state) => this.collect('by-sync', [state])))).flat();
   }
 
   private async collect(index: string, partition: unknown[]): Promise<ScarRecord[]> {
