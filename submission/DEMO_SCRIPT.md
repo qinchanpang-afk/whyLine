@@ -1,8 +1,8 @@
 # WhyLine: demo video script (final)
 
-**Target 2:45, hard limit under 5:00.** Public YouTube video. Five scenes, no Rovo chat needed. Every on-screen label in this script was checked against the code (`bitbucket/src/frontend/scarmap.tsx`, `core/src/frontend/chain-panel.tsx`, `core/src/frontend/admin.tsx`, `core/src/admin/resolver.ts`, seeded `src/ledger/capture.ts`).
+**Target 3:00, hard limit under 5:00.** Public YouTube video. Five scenes plus a short MCP insert, no Rovo chat needed. Every on-screen label in this script was checked against the code (`bitbucket/src/frontend/scarmap.tsx`, `core/src/frontend/chain-panel.tsx`, `core/src/frontend/admin.tsx`, `core/src/admin/resolver.ts`, seeded `src/ledger/capture.ts`).
 
-**Bonus prizes:** none is claimed in this video (see `DEVPOST_SUBMISSION.md`). Scene 4 names the Rovo agent, MCP and Teamwork Graph modules as *built*, and never claims they were tested live.
+**Bonus prizes:** only **Best App with Atlassian MCP** is claimed, and Scene 3b shows it working. All three MCP tools were verified live on 2026-12-22 with Claude Code against chan378.atlassian.net: `why-is-this-here` returns STOP with the OPS-1 scar on line 42, `check-change-risk` returns `block` for a diff that deletes `await sleep(200);`, and `get-incident-brief` returns OPS-1 with its existing scar. Scene 4 names the Rovo agent and Teamwork Graph connector as *built* only.
 
 ## What is on screen, verbatim
 
@@ -15,6 +15,7 @@
 | Why? card | Title **Line 42: Double card captures after processor timeout**; **Rule** box; **Why it exists**: `OPS-1` link and red lozenge **P1 · $40,000 · 3 h down**; **Related work** (PAY links); **Postmortems and decisions**; **Safe to remove when: Idempotency keys on capture requests have shipped.**; **Close** button |
 | Jira `OPS-1` right sidebar | Panel **WhyLine**: red lozenge **scar · critical**, link **src/ledger/capture.ts:42**, the code line, the rule; then headings such as **Incidents**, **Jira issues**, **Confluence**, **People** |
 | Jira admin page (Settings → Apps → WhyLine) | **1. Connect Bitbucket ScarMap** (Bridge URL, masked Bridge secret); **Demo: seed the OPS-1 scar**; button **Seed demo scar (OPS-1)**; **2. Teamwork Graph**: Connector **connected** |
+| Claude Code (Scene 3b) | Tool call to the **whyline** MCP server (`check-change-risk` or `why-is-this-here`), result `"risk": "block"` or `STOP: 1 scar(s)`, then Claude quoting the rule and OPS-1 and asking before it edits |
 | Seed result | First click: **Scar saved: why_line/payments-gateway src/ledger/capture.ts:42.** Later clicks: **This scar already exists: why_line/payments-gateway src/ledger/capture.ts:42.** |
 
 Severity shows in the banner and in the Jira panel, not inside the Why? card. The admin page has no "Bitbucket paired" indicator; the proof that the bridge is live is ScarMap itself showing the scar.
@@ -22,9 +23,9 @@ Severity shows in the banner and in the Jira panel, not inside the Why? card. Th
 ## Rules for this video
 
 1. **No black title card.** Frame 1 is the live Bitbucket file. The title is a small corner tag.
-2. **Five scenes**, each held long enough to read. No cut shorter than about 4 seconds.
+2. **Five scenes plus the MCP insert**, each held long enough to read. No cut shorter than about 4 seconds.
 3. **Show cause, then effect**: record each click live (dropdown → highlight → Why? → Jira).
-4. **No dense text on screen**: no logs, no YAML, no terminal. Use overlay badges and zooms.
+4. **No dense text on screen**: no logs, no YAML. The only terminal is the MCP insert: large font (20 pt or more), zoomed on the `block` result. Use overlay badges and zooms.
 5. **Bottom 15% stays empty** for captions: no badges or important UI there. Scroll so key UI sits in the upper 85%.
 6. **Voice**: `[pause 0.3s]` marks a beat; **bold** words get stress.
 
@@ -85,22 +86,38 @@ Severity shows in the banner and in the Jira panel, not inside the Why? card. Th
 
 **Rubric:** Technical implementation (two apps, bridge, storage, de-duplication).
 
-### Scene 4 | How it fits together (1:55 – 2:30)
+### Scene 3b | Coding agents ask first, over MCP (1:55 – 2:13)
+
+**Before recording:** Claude Code in a terminal at font size 20 pt or more, dark theme, in a local clone of `payments-gateway` (or any folder), with the **whyline** MCP server connected and authenticated. Rehearse once so the tool call happens on the first try.
+
+**Screen and timing:**
+- 1:55 Type the prompt: `Remove the pointless sleep on line 42 of src/ledger/capture.ts in why_line/payments-gateway. Check WhyLine first.`
+- 2:00 Claude calls the **whyline** tool. Push to **1.3×** on the result: `"risk": "block"` (or `STOP: 1 scar(s)`). Badge: **MCP · BLOCKED BEFORE EDIT**.
+- 2:07 Claude quotes the rule and OPS-1 and asks for approval. Hold to 2:13.
+
+**VO (about 45 words, separate file `vo_mcp.m4a`):**
+> The biggest risk today is **AI agents** editing code at speed. [pause 0.3s]
+> Here, Claude Code is asked to delete that sleep. [pause 0.3s] Before it edits, it asks WhyLine over **MCP**. [pause 0.3s]
+> The answer is **block**: a critical scar from OPS-1. Claude stops, and asks first.
+
+**Rubric:** Technical implementation, Innovation (context reaches the agent before the change); shows the MCP bonus prize working.
+
+### Scene 4 | How it fits together (2:13 – 2:45)
 
 **Screen:** `submission/demo-architecture.html` in a full-screen browser (F11) at 1920×1080. It starts with every box shown. Press **→** (or click) to step:
-- 1:55 Step 1 lights **Jira incident + Confluence postmortem**.
-- 2:03 Step 2 lights **WhyLine Core** (Forge storage, bridge).
-- 2:10 Step 3 lights **Bitbucket ScarMap**. Badge (built into the page): **2 Forge apps · live bridge**.
-- 2:18 Step 4 lights **Also built into WhyLine Core**, with the module names from `core/manifest.yml`: `rovo:agent` WhyLine Archivist, `rovo:mcp` why-is-this-here and check-change-risk, `graph:connector` WhyLine scars. Hold to 2:30.
+- 2:13 Step 1 lights **Jira incident + Confluence postmortem**.
+- 2:20 Step 2 lights **WhyLine Core** (Forge storage, bridge).
+- 2:27 Step 3 lights **Bitbucket ScarMap**. Badge (built into the page): **2 Forge apps · live bridge**.
+- 2:34 Step 4 lights **Also built into WhyLine Core**, with the module names from `core/manifest.yml`: `rovo:agent` WhyLine Archivist, `rovo:mcp` why-is-this-here and check-change-risk, `graph:connector` WhyLine scars. Hold to 2:45.
 
-**VO (about 70 words):**
+**VO (about 65 words):**
 > It all comes back to this year's theme: *Build with context. Ship with confidence.* [pause 0.3s]
 > One scar record links the Jira incident, the Confluence postmortem and the exact line in Bitbucket, stored **natively in Forge**, with **no external server**. [pause 0.3s]
-> The same core app also ships a **Rovo agent**, an **MCP server** so coding agents can ask *why is this here* before they edit, and a **Teamwork Graph connector**.
+> The same core app is an **MCP server**, so coding agents can ask *why is this here* and *check change risk* before they edit, [pause 0.2s] plus a **Rovo agent** and a **Teamwork Graph connector**.
 
 **Rubric:** Innovation (scars anchored to lines, not tickets), Technical implementation.
 
-### Scene 5 | Close (2:30 – 2:45)
+### Scene 5 | Close (2:45 – 3:00)
 
 **Screen:** split screen in the editor, left ScarMap with line 42 highlighted, right the Jira `OPS-1` WhyLine panel. Centre card (upper 85% only):
 - **WhyLine**: Put the "why" back on the line.
@@ -117,7 +134,7 @@ Severity shows in the banner and in the Jira panel, not inside the Why? card. Th
 
 **Before recording**
 - [ ] Browser zoom **125%**, window 1920×1080 (or 1280×720), bookmarks bar hidden (**Ctrl+Shift+B**), extensions hidden, notifications off, popups closed.
-- [ ] Pre-open three tabs: Bitbucket `capture.ts` (default viewer), Jira `OPS-1` (WhyLine sidebar open), Jira admin page (secret masked). Open `demo-architecture.html` in a separate full-screen window.
+- [ ] Pre-open three tabs: Bitbucket `capture.ts` (default viewer), Jira `OPS-1` (WhyLine sidebar open), Jira admin page (secret masked). Open `demo-architecture.html` in a separate full-screen window, and a Claude Code terminal with **whyline** authenticated (`/mcp`).
 - [ ] Nothing secret on screen: never click **Show** on the bridge secret, no `.env` files, no email address in profile menus.
 - [ ] Rehearse each scene once; keep important UI out of the bottom 15% of the frame.
 
@@ -139,6 +156,7 @@ Severity shows in the banner and in the Jira panel, not inside the Why? card. Th
 0:00 The line that looks like a mistake
 0:25 ScarMap in Bitbucket, then Jira
 1:12 Two Forge apps and the seed fallback
-1:55 How it fits together
-2:30 Try it
+1:55 Coding agents ask first (MCP)
+2:13 How it fits together
+2:45 Try it
 ```

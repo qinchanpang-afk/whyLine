@@ -32,7 +32,7 @@ WhyLine turns a resolved incident into a **scar**: a record pinned to the exact 
 
 - **WhyLine Archivist (Rovo agent).** Say `Archive OPS-1`. It reads the incident (priority, duration, cost, root cause, fix), the linked work items and the Confluence postmortem. It finds the code the postmortem points to, proposes the line and a rule, and saves the scar after you confirm.
 - **WhyLine ScarMap (Bitbucket).** A file viewer that highlights scar lines and lists them above the code. **Why?** opens a card with the rule, incident, cost and downtime, related work items, postmortem and ADR. Scars are anchored by a fingerprint of the code, so they follow it when lines move.
-- **MCP server for coding agents.** `why-is-this-here` and `check-change-risk` let Claude Code, Cursor or Rovo Dev ask before they edit. A diff that removes a scar line returns `block`, with the rule and incident to quote back to the developer.
+- **MCP server for coding agents.** `why-is-this-here` and `check-change-risk` let Claude Code, Cursor or Rovo Dev ask before they edit. A diff that removes a scar line returns `block`, with the rule and incident to quote back to the developer. Verified live on 2026-12-22 with Claude Code against chan378.atlassian.net: `why-is-this-here` returns STOP with the OPS-1 scar on `src/ledger/capture.ts:42`, `check-change-risk` returns `block` for a diff that deletes `await sleep(200);`, and `get-incident-brief` returns OPS-1 with its existing scar.
 - **WhyLine sidebar (Jira and JSM).** On every issue: its scars and its context chain (linked incidents, work items, Confluence pages, people).
 - **Demo fallback without Rovo.** A Jira admin page button saves the OPS-1 demo scar through the same code path as the Archivist, so the whole flow can be tried on a site without Rovo chat.
 - **Incident-resolved prompt.** When an incident is resolved without a scar, WhyLine comments once asking the team to archive it.
@@ -101,12 +101,12 @@ Everything runs on **Forge**, with no external servers.
 
 Fill in the **Verified** column only after testing on the deployed app. Claim a prize only if every box in its row is ticked **and** the video shows the feature working.
 
-**Current status (Dec 21):** all three modules below exist in `core/manifest.yml` and the source, but none has a complete live test yet. As it stands, do not claim any bonus prize. The closest is Teamwork Graph: the connector shows *connected*, but the scar has not been seen as a graph document yet.
+**Current status (Dec 22):** **Best App with Atlassian MCP is claimed**: all three MCP tools are verified live and the video shows `check-change-risk` blocking the deletion of line 42. No other bonus prize is claimed. Rovo chat is not available on our site, and the Teamwork Graph row has not been shown on video.
 
 | Prize | Built | What a judge can check | Verified |
 |---|---|---|---|
 | **Best Agents (Rovo)** | Yes: `rovo:agent` WhyLine Archivist with the `get-incident-brief` and `save-scar` actions | Rovo chat → WhyLine Archivist → `Archive OPS-1` saves a scar that appears in ScarMap. **Not yet tested: our site has no Rovo chat.** Claim only after it works on a Rovo-enabled site. | ☐ |
-| **Best App with Atlassian MCP** | Yes: `rovo:mcp` with `why-is-this-here`, `check-change-risk`, `get-incident-brief` | Claude Code connected to `mcp.atlassian.com/forge/bae4bcfa-7d24-4bd7-a3ca-a684b8d294f2` gets `block` for a diff that removes line 42 | ☐ |
+| **Best App with Atlassian MCP** | Yes: `rovo:mcp` with `why-is-this-here`, `check-change-risk`, `get-incident-brief` | Claude Code connected to `mcp.atlassian.com/forge/bae4bcfa-7d24-4bd7-a3ca-a684b8d294f2` gets `block` for a diff that removes line 42. **Claimed.** Verified live on 2026-12-22 with Claude Code against chan378.atlassian.net: `why-is-this-here` returns STOP with the OPS-1 scar on `src/ledger/capture.ts:42`, `check-change-risk` returns `block` for a diff that deletes `await sleep(200);`, and `get-incident-brief` returns OPS-1 with its existing scar. | ☑ |
 | **Best Apps with Teamwork Graph Integration** | Partly: a `graph:connector` writes scars as `atlassian:document` associated with incident keys. Graph reads via persisted query are optional and per site. | Admin connects *WhyLine scars*; a newly archived scar is pushed (admin page shows *connected*, sync state `synced`) | ☐ |
 | **Best Marketplace Published App** | **No.** Not listed. The apps use Forge sharing links, which a Marketplace listing would disable. | (not claimed) | n/a |
 

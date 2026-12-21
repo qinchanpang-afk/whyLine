@@ -48,7 +48,7 @@ Step-by-step testing, demo data and troubleshooting: [submission/JUDGE_GUIDE.md]
 | Bitbucket ↔ core bridge pairing | Verified live |
 | Teamwork Graph connector connection | Verified live (admin page shows *connected*) |
 | Rovo Archivist agent | Built; not tested live (our site has no Rovo chat) |
-| MCP tools for coding agents | Built; not tested live |
+| MCP tools for coding agents (`why-is-this-here`, `check-change-risk`, `get-incident-brief`) | Verified live (all three, Claude Code) |
 | Incident-resolved comment | Built; not tested live (needs the OPS permission in Known limitations) |
 
 ## Architecture
@@ -161,6 +161,7 @@ After a manifest change that adds scopes, rerun the install commands with `--upg
 
 1. admin.atlassian.com → Apps → your site → Connected apps → WhyLine: enable the MCP tools.
 2. Claude Code: `claude mcp add --transport http whyline https://mcp.atlassian.com/forge/bae4bcfa-7d24-4bd7-a3ca-a684b8d294f2`, then sign in when prompted.
+   **Troubleshooting:** if the scar tools return no scars, check that the site has only one WhyLine installation in the environment you test. On chan378 we keep `development` installed on Jira only; a second `development` install on Confluence alongside it broke MCP routing until we removed it, then turned **Expose tools to MCP-compatible apps** off and on again in the app's Details and re-authenticated `/mcp`.
 3. Ask: *"Before you edit it, why is line 42 of src/ledger/capture.ts in why_line/payments-gateway here?"*
 
 ### 6. Teamwork Graph
