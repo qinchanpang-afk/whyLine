@@ -98,7 +98,7 @@ Every screen is the live app on chan378.atlassian.net and the `why_line` Bitbuck
 - [ ] YouTube visibility **Public** (not Unlisted). "Made for kids: No".
   - Title: `WhyLine: incident memory for code (Atlassian Codegeist 2026)`.
   - Description: the pitch, both installation links, the testing guide, the GitHub link and the chapters below.
-- [ ] Captions are burned in; uploading `whyline-demo.srt` as well is optional.
+- [ ] Captions are burned in. Do not add `captions-transcript.srt` as a YouTube CC track, or captions show twice when CC is on.
 - [ ] Open the URL in an incognito window to confirm it plays signed out, then put it in `DEVPOST_SUBMISSION.md`.
 
 ### YouTube chapters
