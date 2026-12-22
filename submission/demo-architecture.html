@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>WhyLine architecture (demo Scene 4)</title>
-<!-- Open full screen (F11). Click or press →/Space to step through 1-4, ← to go back, 0 or R to show all. -->
+<!-- Open full screen (F11). Click or press →/Space to step through 1-4, ← to go back, 0 or R to show all. ?step=N opens on step N. -->
 <style>
   :root {
     --bg: #0B1220; --card: #16213A; --line: #2C3B5E; --text: #F4F6FB; --muted: #B7C2DA;
@@ -29,8 +29,8 @@
   .code b { color: var(--muted); font-weight: 400; margin-right: 18px; }
   .pill { display: inline-block; font-size: 28px; font-weight: 700; padding: 6px 18px; border-radius: 999px; }
   .pill.red { background: var(--red); color: #1B0A08; }
-  .chips { display: flex; gap: 20px; flex-wrap: wrap; }
-  .chip { font-size: 28px; background: #0F1A30; border: 2px solid var(--line); border-radius: 16px; padding: 14px 20px; }
+  .chips { display: flex; gap: 14px; flex-wrap: wrap; }
+  .chip { font-size: 24px; background: #0F1A30; border: 2px solid var(--line); border-radius: 16px; padding: 12px 16px; }
   .chip code { font-family: Consolas, "Cascadia Mono", monospace; color: var(--green); font-weight: 700; margin-right: 10px; }
   #a { left: 80px;   top: 200px; width: 520px; height: 420px; }
   #b { left: 700px;  top: 200px; width: 520px; height: 420px; }
@@ -60,7 +60,7 @@
     <ul>
       <li>JSM incident <b>OPS-1</b></li>
       <li><span class="pill red">P1 · $40,000 · 3 h down</span></li>
-      <li>Postmortem + ADR-007</li>
+      <li>Postmortem (2359297)</li>
       <li>Linked PAY work items</li>
     </ul>
   </div>
@@ -90,7 +90,7 @@
     <h2>Also built into WhyLine Core</h2>
     <div class="chips">
       <div class="chip"><code>rovo:agent</code>WhyLine Archivist</div>
-      <div class="chip"><code>rovo:mcp</code>why-is-this-here · check-change-risk</div>
+      <div class="chip"><code>rovo:mcp</code>why-is-this-here · check-change-risk · get-incident-brief</div>
       <div class="chip"><code>graph:connector</code>WhyLine scars</div>
     </div>
   </div>
@@ -131,7 +131,7 @@
     else if (e.key === '0' || e.key.toLowerCase() === 'r') show(0);
   });
   fit();
-  show(0);
+  show(Number(new URLSearchParams(location.search).get('step')) || 0);
 </script>
 </body>
 </html>

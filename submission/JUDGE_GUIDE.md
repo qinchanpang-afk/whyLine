@@ -50,6 +50,11 @@ Requirements: Jira Service Management (for an incident work type), Confluence, a
 
 **F. Teamwork Graph (needs an org admin).** admin.atlassian.com → Apps → your site → Connected apps → WhyLine → **Connections** → connect **WhyLine scars**. Archive another incident. The Jira admin page shows *connected*, and the scar is pushed to the Teamwork Graph as a document associated with the incident.
 
+**Three graph labels mean different things.** You may see them disagree, as in the demo video:
+- **Jira panel `Graph: off`**: the panel's optional Teamwork Graph *read* step (a one-hop neighbour lookup) is not configured. It runs only when the `TWG_Q_NEIGHBORS` variable is set (`core/src/wiring.ts`, README section 6); without it the panel builds the chain from Jira REST and Forge storage and lists the gap.
+- **MCP `graphSync: "synced"`**: the result of this scar's last *write* to Teamwork Graph through the connector (`core/src/graph/writer.ts`). It is stored with the scar and is not recomputed when the connection later changes.
+- **Admin page `Connector: connected / not connected`**: whether a connector connection is stored *right now* (`core/src/admin/resolver.ts`).
+
 ## Troubleshooting
 
 | You see | Do this |
